@@ -1,0 +1,234 @@
+{# templates/test_youtrust/workflow.html.twig #}
+{% extends 'test_youtrust/base.html.twig' %}
+
+{% block title %}Workflow Complet YouTrust{% endblock %}
+
+{% block test_content %}
+    <h1>🚀 Workflow Complet YouTrust</h1>
+    
+    <p>Ce formulaire permet de tester l'enchaînement complet : Création → Upload Document → Ajout Signataires → Activation</p>
+
+    <div class="test-card">
+        <h2>📄 Document à Signer</h2>
+        
+        <form method="post" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="document">Sélectionnez un fichier PDF:</label>
+                <input type="file" id="document" name="document" accept=".pdf" required>
+                <small>Le fichier sera uploadé temporairement pour le test</small>
+            </div>
+
+            <div class="form-group">
+                <label for="document_nature">Nature du document:</label>
+                <select id="document_nature" name="document_nature">
+                    <option value="signable_document" selected>Document signable</option>
+                    <option value="attachment">Pièce jointe</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="parse_anchors" checked> 
+                    Parser les anchors (positions de signature)
+                </label>
+            </div>
+    </div>
+
+    <div class="test-card">
+        <h2>📝 Configuration de la Signature Request</h2>
+        
+        <div class="form-group">
+            <label for="name">Nom:</label>
+            <input type="text" id="name" name="name" value="Convention de stage - {{ 'now'|date('Y-m-d') }}" placeholder="Nom de la Signature Request" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="external_id">External ID (optionnel):</label>
+            <input type="text" id="external_id" name="external_id" value="WORKFLOW-{{ 'now'|date('YmdHis') }}" placeholder="ID externe unique">
+        </div>
+        
+        <div class="form-group">
+            <label for="custom_name">Nom de l'expéditeur:</label>
+            <input type="text" id="custom_name" name="custom_name" value="Lycée Gabriel Fauré" placeholder="Nom personnalisé">
+        </div>
+        
+        <div class="form-group">
+            <label for="request_subject">Sujet de l'email:</label>
+            <input type="text" id="request_subject" name="request_subject" value="Convention de stage à signer" placeholder="Sujet">
+        </div>
+        
+        <div class="form-group">
+            <label for="request_body">Corps de l'email:</label>
+            <textarea id="request_body" name="request_body" placeholder="Message envoyé aux signataires">Merci de signer cette convention de stage.</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="reminder_subject">Sujet du rappel:</label>
+            <input type="text" id="reminder_subject" name="reminder_subject" value="[Rappel]: Convention de stage à signer" placeholder="Sujet du rappel">
+        </div>
+        
+        <div class="form-group">
+            <label for="reminder_body">Corps du rappel:</label>
+            <textarea id="reminder_body" name="reminder_body" placeholder="Message de rappel">Vous n'avez pas eu le temps de signer?</textarea>
+        </div>
+    </div>
+
+    <div class="test-card">
+        <h2>👥 Signataires (1-3)</h2>
+        
+        <div class="form-group">
+            <label for="signer_count">Nombre de signataires:</label>
+            <select id="signer_count" name="signer_count" onchange="updateSignerForms()">
+                <option value="1" selected>1 signataire</option>
+                <option value="2">2 signataires</option>
+                <option value="3">3 signataires</option>
+            </select>
+        </div>
+
+        <div id="signers-container">
+            {% for i in 1..1 %}
+                <div class="signer-form" id="signer-{{ i }}">
+                    <h3>Signataire {{ i }}</h3>
+                    <div class="form-group">
+                        <label for="signer_{{ i }}_first_name">Prénom:</label>
+                        <input type="text" id="signer_{{ i }}_first_name" name="signer_{{ i }}_first_name" 
+                               value="Signataire {{ i }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signer_{{ i }}_last_name">Nom:</label>
+                        <input type="text" id="signer_{{ i }}_last_name" name="signer_{{ i }}_last_name" 
+                               value="Test" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signer_{{ i }}_email">Email:</label>
+                        <input type="email" id="signer_{{ i }}_email" name="signer_{{ i }}_email" 
+                               value="test-{{ i }}@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signer_{{ i }}_phone">Téléphone (optionnel):</label>
+                        <input type="tel" id="signer_{{ i }}_phone" name="signer_{{ i }}_phone" 
+                               value="+3360000000{{ i }}" placeholder="+33612345678">
+                    </div>
+                    <div class="form-group">
+                        <label for="signer_{{ i }}_locale">Locale:</label>
+                        <select id="signer_{{ i }}_locale" name="signer_{{ i }}_locale">
+                            <option value="fr" selected>Français</option>
+                            <option value="en">Anglais</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="signer_{{ i }}_signature_level">Niveau de signature:</label>
+                        <select id="signer_{{ i }}_signature_level" name="signer_{{ i }}_signature_level">
+                            <option value="electronic_signature" selected>Signature électronique</option>
+                            <option value="advanced_electronic_signature">Signature avancée</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="signer_{{ i }}_delivery_mode">Mode de livraison:</label>
+                        <select id="signer_{{ i }}_delivery_mode" name="signer_{{ i }}_delivery_mode">
+                            <option value="email" selected>Email</option>
+                            <option value="sms">SMS</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="signer_{{ i }}_auth_mode">Mode d'authentification:</label>
+                        <select id="signer_{{ i }}_auth_mode" name="signer_{{ i }}_auth_mode">
+                            <option value="no_otp" selected>Aucun OTP</option>
+                            <option value="otp_sms">OTP par SMS</option>
+                            <option value="otp_email">OTP par Email</option>
+                        </select>
+                    </div>
+                    <hr style="margin: 20px 0;">
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="test-card">
+        <h2>⚡ Options d'Activation</h2>
+        
+        <div class="form-group">
+            <label>
+                <input type="checkbox" name="activate" checked> 
+                <strong>Activer la Signature Request après création</strong>
+            </label>
+            <small>Si coché, les emails seront envoyés aux signataires immédiatement</small>
+        </div>
+
+        <button type="submit" class="btn btn-success" onclick="return confirm('Êtes-vous sûr de vouloir lancer le workflow? Si vous activez, des emails seront envoyés aux signataires.')">
+            🚀 Lancer le Workflow Complet
+        </button>
+        
+        <a href="{{ path('test_yroutrust_index') }}" class="btn btn-warning">← Annuler</a>
+    </div>
+
+    <script>
+        function updateSignerForms() {
+            const count = document.getElementById('signer_count').value;
+            const container = document.getElementById('signers-container');
+            
+            // Supprimer les formulaires existants
+            container.innerHTML = '';
+            
+            // Ajouter les nouveaux formulaires
+            for (let i = 1; i <= count; i++) {
+                const signerHtml = `
+                    <div class="signer-form" id="signer-${i}">
+                        <h3>Signataire ${i}</h3>
+                        <div class="form-group">
+                            <label for="signer_${i}_first_name">Prénom:</label>
+                            <input type="text" id="signer_${i}_first_name" name="signer_${i}_first_name" 
+                                   value="Signataire ${i}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="signer_${i}_last_name">Nom:</label>
+                            <input type="text" id="signer_${i}_last_name" name="signer_${i}_last_name" 
+                                   value="Test" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="signer_${i}_email">Email:</label>
+                            <input type="email" id="signer_${i}_email" name="signer_${i}_email" 
+                                   value="test-${i}@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="signer_${i}_phone">Téléphone (optionnel):</label>
+                            <input type="tel" id="signer_${i}_phone" name="signer_${i}_phone" 
+                                   value="+3360000000${i}" placeholder="+33612345678">
+                        </div>
+                        <div class="form-group">
+                            <label for="signer_${i}_locale">Locale:</label>
+                            <select id="signer_${i}_locale" name="signer_${i}_locale">
+                                <option value="fr" selected>Français</option>
+                                <option value="en">Anglais</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="signer_${i}_signature_level">Niveau de signature:</label>
+                            <select id="signer_${i}_signature_level" name="signer_${i}_signature_level">
+                                <option value="electronic_signature" selected>Signature électronique</option>
+                                <option value="advanced_electronic_signature">Signature avancée</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="signer_${i}_delivery_mode">Mode de livraison:</label>
+                            <select id="signer_${i}_delivery_mode" name="signer_${i}_delivery_mode">
+                                <option value="email" selected>Email</option>
+                                <option value="sms">SMS</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="signer_${i}_auth_mode">Mode d'authentification:</label>
+                            <select id="signer_${i}_auth_mode" name="signer_${i}_auth_mode">
+                                <option value="no_otp" selected>Aucun OTP</option>
+                                <option value="otp_sms">OTP par SMS</option>
+                                <option value="otp_email">OTP par Email</option>
+                            </select>
+                        </div>
+                        <hr style="margin: 20px 0;">
+                    </div>
+                `;
+                container.innerHTML += signerHtml;
+            }
+        }
+    </script>
+{% endblock %}

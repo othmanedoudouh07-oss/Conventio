@@ -10,11 +10,25 @@ services:
     _defaults:
         autowire: true      # Automatically injects dependencies in your services.
         autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+        bind:
+            string $baseUrl: '%env(YOUTRUST_BASE_URL)%'
+            string $apiToken: '%env(YOUTRUST_API_KEY)%'
 
     # makes classes in src/ available to be used as services
     # this creates a service per class whose id is the fully-qualified class name
     App\:
         resource: '../src/'
 
+    # YouTrust Service Configuration - Make it public for testing
+    App\Service\YouTrustService:
+        public: true
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+    # Alias for SchebTwoFactorBundle services to enable autowiring
+    Scheb\TwoFactorBundle\Security\TwoFactor\Provider\TwoFactorProviderRegistry: '@scheb_two_factor.provider_registry'
+    Scheb\TwoFactorBundle\Security\TwoFactor\TwoFactorFirewallContext: '@scheb_two_factor.firewall_context'
+
+    # Alias for Symfony security services
+    Symfony\Component\Security\Http\Logout\LogoutUrlGenerator: '@security.logout_url_generator'

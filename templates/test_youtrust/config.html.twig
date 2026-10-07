@@ -1,0 +1,174 @@
+{# templates/test_youtrust/config.html.twig #}
+{% extends 'test_youtrust/base.html.twig' %}
+
+{% block title %}Configuration YouTrust{% endblock %}
+
+{% block test_content %}
+    <h1>⚙️ Configuration YouTrust</h1>
+    
+    <div class="test-card">
+        <h2>Configuration de Base</h2>
+        
+        <form method="post" action="{{ path('test_yroutrust_config_update') }}">
+            <div class="form-group">
+                <label for="base_url">URL de base de l'API:</label>
+                <input type="text" id="base_url" name="base_url" 
+                       value="{{ base_url }}" placeholder="https://api-sandbox.yousign.app" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="api_token">Clé API:</label>
+                <input type="password" id="api_token" name="api_token" 
+                       placeholder="Votre clé API YouTrust" required>
+                <small>La clé actuelle commence par: <code>{{ api_token }}</code></small>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">✅ Mettre à jour</button>
+        </form>
+    </div>
+
+    <div class="test-card">
+        <h2>Paramètres par Défaut - Signature Request</h2>
+        
+        <form method="post" action="{{ path('test_yroutrust_config_update') }}">
+            <div class="form-group">
+                <label for="name">Nom:</label>
+                <input type="text" id="name" name="name" value="Convention de stage" placeholder="Nom par défaut">
+            </div>
+            
+            <div class="form-group">
+                <label for="external_id">External ID:</label>
+                <input type="text" id="external_id" name="external_id" placeholder="ID externe">
+            </div>
+            
+            <div class="form-group">
+                <label for="custom_name">Nom personnalisé de l'expéditeur:</label>
+                <input type="text" id="custom_name" name="custom_name" value="Lycée Gabriel Fauré" placeholder="Nom personnalisé">
+            </div>
+            
+            <div class="form-group">
+                <label for="request_subject">Sujet de l'email:</label>
+                <input type="text" id="request_subject" name="request_subject" 
+                       value="Convention de stage à signer" placeholder="Sujet">
+            </div>
+            
+            <div class="form-group">
+                <label for="request_body">Corps de l'email:</label>
+                <textarea id="request_body" name="request_body" placeholder="Corps de l'email">Merci de signer cette convention de stage.</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="reminder_subject">Sujet du rappel:</label>
+                <input type="text" id="reminder_subject" name="reminder_subject" 
+                       value="[Rappel]: Convention de stage à signer" placeholder="Sujet du rappel">
+            </div>
+            
+            <div class="form-group">
+                <label for="reminder_body">Corps du rappel:</label>
+                <textarea id="reminder_body" name="reminder_body" placeholder="Corps du rappel">Vous n'avez pas eu le temps de signer?</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="timezone">Timezone:</label>
+                <input type="text" id="timezone" name="timezone" value="Europe/Paris" placeholder="Timezone">
+            </div>
+            
+            <div class="form-group">
+                <label for="audit_trail_locale">Locale pour l'audit trail:</label>
+                <input type="text" id="audit_trail_locale" name="audit_trail_locale" value="fr" placeholder="Locale">
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="ordered_signers" checked> 
+                    Signataires doivent signer dans l'ordre
+                </label>
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="signers_allowed_to_decline"> 
+                    Signataires peuvent refuser de signer
+                </label>
+            </div>
+            
+            <div class="form-group">
+                <label for="reminder_interval_in_days">Intervalle entre les rappels (jours):</label>
+                <input type="number" id="reminder_interval_in_days" name="reminder_interval_in_days" value="1" min="1">
+            </div>
+            
+            <div class="form-group">
+                <label for="reminder_max_occurrences">Nombre maximum de rappels:</label>
+                <input type="number" id="reminder_max_occurrences" name="reminder_max_occurrences" value="5" min="1">
+            </div>
+            
+            <button type="submit" class="btn btn-primary">✅ Mettre à jour</button>
+        </form>
+    </div>
+
+    <div class="test-card">
+        <h2>Paramètres par Défaut - Signataires</h2>
+        
+        <form method="post" action="{{ path('test_yroutrust_config_update') }}">
+            <div class="form-group">
+                <label for="signer_locale">Locale des signataires:</label>
+                <input type="text" id="signer_locale" name="signer_locale" value="fr" placeholder="Locale">
+            </div>
+            
+            <div class="form-group">
+                <label for="signature_level">Niveau de signature:</label>
+                <select id="signature_level" name="signature_level">
+                    <option value="electronic_signature" selected>Signature électronique</option>
+                    <option value="advanced_electronic_signature">Signature électronique avancée</option>
+                    <option value="qualified_electronic_signature">Signature électronique qualifiée</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="delivery_mode">Mode de livraison:</label>
+                <select id="delivery_mode" name="delivery_mode">
+                    <option value="email" selected>Email</option>
+                    <option value="sms">SMS</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="signature_authentication_mode">Mode d'authentification:</label>
+                <select id="signature_authentication_mode" name="signature_authentication_mode">
+                    <option value="no_otp" selected>Aucun OTP</option>
+                    <option value="otp_sms">OTP par SMS</option>
+                    <option value="otp_email">OTP par Email</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">✅ Mettre à jour</button>
+        </form>
+    </div>
+
+    <div class="test-card">
+        <h2>Paramètres par Défaut - Documents</h2>
+        
+        <form method="post" action="{{ path('test_yroutrust_config_update') }}">
+            <div class="form-group">
+                <label for="document_nature">Nature du document:</label>
+                <select id="document_nature" name="document_nature">
+                    <option value="signable_document" selected>Document signable</option>
+                    <option value="attachment">Pièce jointe</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="parse_anchors" checked> 
+                    Parser les anchors (positions de signature)
+                </label>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">✅ Mettre à jour</button>
+        </form>
+    </div>
+
+    <div style="margin-top: 20px;">
+        <a href="{{ path('test_yroutrust_index') }}" class="btn btn-success">← Retour au menu</a>
+    </div>
+{% endblock %}

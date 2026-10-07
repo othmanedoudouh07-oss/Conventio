@@ -1,0 +1,84 @@
+{# templates/test_youtrust/signature_request_create.html.twig #}
+{% extends 'test_youtrust/base.html.twig' %}
+
+{% block title %}Créer Signature Request{% endblock %}
+
+{% block test_content %}
+    <h1>📝 Créer une Signature Request</h1>
+    
+    <p>Créez une nouvelle Signature Request avec des paramètres personnalisés.</p>
+
+    <div class="test-card">
+        <h2>Paramètres de la Signature Request</h2>
+        
+        <form method="post">
+            <div class="form-group">
+                <label for="name">Nom *:</label>
+                <input type="text" id="name" name="name" value="Convention de stage - {{ 'now'|date('Y-m-d') }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="external_id">External ID (optionnel):</label>
+                <input type="text" id="external_id" name="external_id" value="SR-{{ 'now'|date('YmdHis') }}" placeholder="ID externe unique">
+            </div>
+            
+            <div class="form-group">
+                <label for="custom_name">Nom de l'expéditeur:</label>
+                <input type="text" id="custom_name" name="custom_name" value="Lycée Gabriel Fauré" placeholder="Nom personnalisé">
+            </div>
+            
+            <div class="form-group">
+                <label for="request_subject">Sujet de l'email:</label>
+                <input type="text" id="request_subject" name="request_subject" value="Convention de stage à signer" placeholder="Sujet">
+            </div>
+            
+            <div class="form-group">
+                <label for="request_body">Corps de l'email:</label>
+                <textarea id="request_body" name="request_body" placeholder="Message envoyé aux signataires">Merci de signer cette convention de stage.</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="reminder_subject">Sujet du rappel:</label>
+                <input type="text" id="reminder_subject" name="reminder_subject" value="[Rappel]: Convention de stage à signer" placeholder="Sujet du rappel">
+            </div>
+            
+            <div class="form-group">
+                <label for="reminder_body">Corps du rappel:</label>
+                <textarea id="reminder_body" name="reminder_body" placeholder="Message de rappel">Vous n'avez pas eu le temps de signer?</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="timezone">Timezone:</label>
+                <input type="text" id="timezone" name="timezone" value="Europe/Paris" placeholder="Timezone">
+            </div>
+            
+            <div class="form-group">
+                <label for="audit_trail_locale">Locale pour l'audit trail:</label>
+                <input type="text" id="audit_trail_locale" name="audit_trail_locale" value="fr" placeholder="Locale">
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="ordered_signers" checked> 
+                    Signataires doivent signer dans l'ordre
+                </label>
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="signers_allowed_to_decline"> 
+                    Signataires peuvent refuser de signer
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">📝 Créer la Signature Request</button>
+            <a href="{{ path('test_yroutrust_index') }}" class="btn btn-warning">← Annuler</a>
+        </form>
+    </div>
+
+    <div class="test-card">
+        <h2>ℹ️ Informations</h2>
+        <p>Cette méthode crée uniquement la Signature Request. Pour ajouter des documents et des signataires, utilisez les autres options du menu.</p>
+        <p>Une fois créée, vous recevrez un ID que vous pourrez utiliser pour les autres opérations.</p>
+    </div>
+{% endblock %}

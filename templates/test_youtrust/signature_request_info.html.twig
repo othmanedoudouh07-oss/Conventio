@@ -1,0 +1,66 @@
+{# templates/test_youtrust/signature_request_info.html.twig #}
+{% extends 'test_youtrust/base.html.twig' %}
+
+{% block title %}Détails Signature Request{% endblock %}
+
+{% block test_content %}
+    <h1>ℹ️ Détails de la Signature Request</h1>
+    
+    <p>ID: <span class="id-badge">{{ signature_request_id }}</span></p>
+
+    <div class="test-card">
+        <h2>Actions</h2>
+        
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+            <a href="{{ path('test_yroutrust_docs_list', {'id': signature_request_id}) }}" 
+               class="btn btn-info">📄 Voir les Documents ({{ documents|length }})</a>
+            <a href="{{ path('test_yroutrust_signers_list', {'id': signature_request_id}) }}" 
+               class="btn btn-info">👥 Voir les Signataires ({{ signers|length }})</a>
+            <a href="{{ path('test_yroutrust_doc_upload', {'id': signature_request_id}) }}" 
+               class="btn btn-success">+ Ajouter un Document</a>
+            <a href="{{ path('test_yroutrust_signer_add', {'id': signature_request_id}) }}" 
+               class="btn btn-success">+ Ajouter un Signataire</a>
+            <a href="{{ path('test_yroutrust_sr_activate', {'id': signature_request_id}) }}" 
+               class="btn btn-warning">⚡ Activer</a>
+            <a href="{{ path('test_yroutrust_sr_cancel', {'id': signature_request_id}) }}" 
+               class="btn btn-danger" onclick="return confirm('Êtes-vous sûr?');">🚫 Annuler</a>
+        </div>
+    </div>
+
+    <div class="test-card">
+        <h2>Résumé</h2>
+        
+        <h3>Documents:</h3>
+        {% if documents is empty %}
+            <p>Aucun document</p>
+        {% else %}
+            <ul>
+                {% for doc in documents %}
+                    <li>
+                        <strong>{{ doc.name|default('Document') }}</strong> (ID: {{ doc.id }})
+                        - {{ doc.nature|default('inconnu') }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <h3>Signataires:</h3>
+        {% if signers is empty %}
+            <p>Aucun signataire</p>
+        {% else %}
+            <ul>
+                {% for signer in signers %}
+                    <li>
+                        <strong>{{ signer.info.first_name|default('') }} {{ signer.info.last_name|default('') }}</strong> 
+                        ({{ signer.info.email|default('') }}) - ID: {{ signer.id }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+
+    <div style="margin-top: 20px;">
+        <a href="{{ path('test_yroutrust_sr_list') }}" class="btn btn-primary">← Retour à la liste</a>
+        <a href="{{ path('test_yroutrust_index') }}" class="btn btn-warning">← Retour au menu</a>
+    </div>
+{% endblock %}

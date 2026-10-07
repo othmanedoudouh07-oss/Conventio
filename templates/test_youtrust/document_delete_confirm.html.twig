@@ -1,0 +1,26 @@
+{# templates/test_youtrust/document_delete_confirm.html.twig #}
+{% extends 'test_youtrust/base.html.twig' %}
+
+{% block title %}Supprimer Document{% endblock %}
+
+{% block test_content %}
+    <h1>🗑️ Supprimer un Document</h1>
+    
+    <div class="test-card">
+        <h2>Confirmation de suppression</h2>
+        
+        <p>Vous êtes sur le point de supprimer le document avec l'ID: <span class="id-badge">{{ document_id }}</span></p>
+        <p>De la Signature Request: <span class="id-badge">{{ signature_request_id }}</span></p>
+        
+        <p><strong>⚠️ Attention:</strong> Cette action est irréversible.</p>
+        
+        <form method="post">
+            <button type="submit" class="btn btn-danger" 
+                    onclick="return confirm('Êtes-vous ABSOLUMENT sûr de vouloir supprimer ce document? Cette action ne peut pas être annulée.');">
+                ✅ Oui, supprimer ce document
+            </button>
+            <a href="{{ path('test_yroutrust_docs_list', {'id': signature_request_id}) }}" 
+               class="btn btn-warning">← Annuler</a>
+        </form>
+    </div>
+{% endblock %}

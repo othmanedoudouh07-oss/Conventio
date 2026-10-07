@@ -1,0 +1,94 @@
+{# templates/test_youtrust/signer_add.html.twig #}
+{% extends 'test_youtrust/base.html.twig' %}
+
+{% block title %}Ajouter Signataire{% endblock %}
+
+{% block test_content %}
+    <h1>👤 Ajouter un Signataire</h1>
+    
+    <p>Signature Request ID: <span class="id-badge">{{ signature_request_id }}</span></p>
+
+    <div class="test-card">
+        <h2>Informations du Signataire</h2>
+        
+        <form method="post">
+            <div class="form-group">
+                <label for="first_name">Prénom *:</label>
+                <input type="text" id="first_name" name="first_name" value="Jean" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="last_name">Nom *:</label>
+                <input type="text" id="last_name" name="last_name" value="Dupont" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email *:</label>
+                <input type="email" id="email" name="email" value="jean.dupont@example.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="phone_number">Téléphone (optionnel):</label>
+                <input type="tel" id="phone_number" name="phone_number" value="+33612345678" placeholder="+33612345678">
+                <small>Requis si vous utilisez l'authentification par OTP SMS</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="locale">Locale:</label>
+                <select id="locale" name="locale">
+                    <option value="fr" selected>Français</option>
+                    <option value="en">Anglais</option>
+                    <option value="es">Espagnol</option>
+                    <option value="de">Allemand</option>
+                    <option value="it">Italien</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="signature_level">Niveau de signature:</label>
+                <select id="signature_level" name="signature_level">
+                    <option value="electronic_signature" selected>Signature électronique</option>
+                    <option value="advanced_electronic_signature">Signature électronique avancée</option>
+                    <option value="qualified_electronic_signature">Signature électronique qualifiée</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="delivery_mode">Mode de livraison:</label>
+                <select id="delivery_mode" name="delivery_mode">
+                    <option value="email" selected>Email</option>
+                    <option value="sms">SMS</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="signature_authentication_mode">Mode d'authentification:</label>
+                <select id="signature_authentication_mode" name="signature_authentication_mode">
+                    <option value="no_otp" selected>Aucun OTP (signature simple)</option>
+                    <option value="otp_sms">OTP par SMS</option>
+                    <option value="otp_email">OTP par Email</option>
+                </select>
+                <small>Choisissez le mode d'authentification pour ce signataire</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary">👤 Ajouter le Signataire</button>
+            <a href="{{ path('test_yroutrust_signers_list', {'id': signature_request_id}) }}" 
+               class="btn btn-warning">← Retour à la liste</a>
+        </form>
+    </div>
+
+    <div class="test-card">
+        <h2>ℹ️ Informations</h2>
+        <p>Ce formulaire permet d'ajouter un signataire à la Signature Request sélectionnée.</p>
+        <p>Vous pouvez ajouter jusqu'à 3 signataires par Signature Request.</p>
+        <p><strong>Note:</strong> Si vous activez la Signature Request, des emails seront envoyés à tous les signataires.</p>
+    </div>
+
+    <div class="test-card">
+        <h2>Actions rapides</h2>
+        <a href="{{ path('test_yroutrust_signers_list', {'id': signature_request_id}) }}" 
+           class="btn btn-info">📋 Voir la liste des signataires</a>
+        <a href="{{ path('test_yroutrust_sr_activate', {'id': signature_request_id}) }}" 
+           class="btn btn-success">⚡ Activer la Signature Request</a>
+    </div>
+{% endblock %}

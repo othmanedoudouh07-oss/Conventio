@@ -45,6 +45,21 @@
             </div>
         </div>
 
+        {% if app.user and not app.user.isGoogleAuthenticatorEnabled() %}
+        <div class="col-md-6">
+            <div class="card h-100 border-warning">
+                <div class="card-header bg-warning bg-opacity-10">Double Authentification (2FA)</div>
+                <div class="card-body">
+                    <p class="card-text text-muted">
+                        Activez la double authentification pour sécuriser votre compte.
+                        Vous devrez fournir un code généré par une application comme Google Authenticator.
+                    </p>
+                    <a href="{{ path('app_enable2fa') }}" class="btn btn-warning btn-sm">Configurer 2FA</a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
     </div>
 </div>
 {% endblock %}

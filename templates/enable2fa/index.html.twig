@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Activer la double authentification (2FA){% endblock %}
+
+{% block body %}
+    <div class="example-wrapper" style="margin: 2em auto; max-width: 600px; font-family: sans-serif;">
+        <h1>Configuration de Google Authenticator</h1>
+
+        <p>Scannez ce QR code avec votre application d'authentification (Google Authenticator, FreeOTP, Authy, etc.) :</p>
+
+        <div style="margin: 20px 0; text-align: center;">
+            <img src="{{ qrCodeImage }}" alt="QR Code 2FA" style="border: 1px solid #ccc; border-radius: 8px;">
+        </div>
+
+        <p>Ou entrez ce code secret manuellement dans votre application :</p>
+        <div style="background: #f5f5f5; padding: 15px; margin: 20px 0; font-family: monospace; font-size: 1.2em; text-align: center; border-radius: 4px;">
+            <strong>{{ secret }}</strong>
+        </div>
+
+        <div style="margin-top: 30px; padding: 15px; background: #e7f3ff; border-left: 4px solid #2196F3; border-radius: 4px;">
+            <p style="margin: 0; color: #1976D2;">
+                <strong>ⓘ Instructions :</strong><br>
+                1. Ouvrez votre application d'authentification<br>
+                2. Scannez le QR code ou entrez le code secret manuellement<br>
+                3. Un code à 6 chiffres sera généré toutes les 30 secondes<br>
+                4. Vous devrez saisir ce code lors de votre prochaine connexion
+            </p>
+        </div>
+    </div>
+{% endblock %}

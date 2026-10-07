@@ -40,6 +40,10 @@
                                 <span class="nav-link text-secondary small">{{ app.user.userIdentifier }}</span>
                             </li>
                             <li class="nav-item">
+                                <a class="nav-link" href="{{ path('app_enable2fa') }}">Configurer 2FA</a>
+                            </li>
+
+                            <li class="nav-item">
                                 <a class="btn btn-outline-light btn-sm" href="{{ path('app_logout') }}">Déconnexion</a>
                             </li>
                         {% else %}

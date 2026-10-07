@@ -1,0 +1,89 @@
+{# templates/test_youtrust/workflow_result.html.twig #}
+{% extends 'test_youtrust/base.html.twig' %}
+
+{% block title %}Résultat du Workflow{% endblock %}
+
+{% block test_content %}
+    <h1>🎉 Workflow Complet Terminé!</h1>
+    
+    <div class="test-card">
+        <h2>Résumé de l'exécution</h2>
+        
+        {% if result.activation is defined %}
+            <div class="alert alert-success">
+                ✅ La Signature Request a été créée, configurée et <strong>ACTIVÉE</strong> avec succès!<br>
+                Les signataires vont recevoir les emails pour signer le document.
+            </div>
+        {% else %}
+            <div class="alert alert-warning">
+                ⚠️ La Signature Request a été créée et configurée, mais <strong>N'EST PAS ACTIVÉE</strong>.<br>
+                Vous devez l'activer manuellement pour envoyer les emails aux signataires.
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="test-card">
+        <h2>Identifiants Importants</h2>
+        
+        <div class="form-group">
+            <label>ID Signature Request:</label>
+            <div class="id-badge" style="font-size: 16px; padding: 8px 12px;">{{ signature_request_id }}</div>
+        </div>
+        
+        {% if document_id %}
+            <div class="form-group">
+                <label>ID Document:</label>
+                <div class="id-badge" style="font-size: 16px; padding: 8px 12px;">{{ document_id }}</div>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if signers is not empty %}
+        <div class="test-card">
+            <h2>Signataires Ajoutés ({{ signers|length }})</h2>
+            
+            {% for signerInfo in signers %}
+                <div class="signer-item">
+                    <h3>{{ signerInfo.signer_data.info.first_name|default('') }} {{ signerInfo.signer_data.info.last_name|default('') }}</h3>
+                    <div>
+                        <strong>ID:</strong> <span class="id-badge">{{ signerInfo.signer_id }}</span>
+                    </div>
+                    <div>
+                        <strong>Email:</strong> {{ signerInfo.signer_data.info.email|default('N/A') }}
+                    </div>
+                    <div>
+                        <strong>Téléphone:</strong> {{ signerInfo.signer_data.info.phone_number|default('N/A') }}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="test-card">
+        <h2>Données Complètes</h2>
+        <div class="result-box">{{ raw|raw }}</div>
+    </div>
+
+    <div class="test-card">
+        <h2>Prochaines Étapes</h2>
+        
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <a href="{{ path('test_yroutrust_sr_info', {'id': signature_request_id}) }}" 
+               class="btn btn-info">ℹ️ Voir les détails</a>
+            
+            <a href="https://app-sandbox.yousign.app/signature-requests/{{ signature_request_id }}" 
+               target="_blank" class="btn btn-primary">🔗 Voir sur YouTrust (Sandbox)</a>
+            
+            {% if result.activation is not defined %}
+                <a href="{{ path('test_yroutrust_sr_activate', {'id': signature_request_id}) }}" 
+                   class="btn btn-success">⚡ Activer maintenant</a>
+            {% endif %}
+            
+            <a href="{{ path('test_yroutrust_workflow') }}" 
+               class="btn btn-warning">🔄 Nouveau Workflow</a>
+            
+            <a href="{{ path('test_yroutrust_index') }}" 
+               class="btn btn-secondary">← Menu</a>
+        </div>
+    </div>
+{% endblock %}

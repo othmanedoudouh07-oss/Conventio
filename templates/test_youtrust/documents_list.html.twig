@@ -1,0 +1,61 @@
+{# templates/test_youtrust/documents_list.html.twig #}
+{% extends 'test_youtrust/base.html.twig' %}
+
+{% block title %}Liste des Documents{% endblock %}
+
+{% block test_content %}
+    <h1>📄 Liste des Documents</h1>
+    
+    <p>Signature Request ID: <span class="id-badge">{{ signature_request_id }}</span></p>
+
+    <div class="test-card">
+        <h2>Documents ({{ documents|length }})</h2>
+        
+        {% if documents is empty %}
+            <p>Aucun document trouvé pour cette Signature Request.</p>
+        {% else %}
+            {% for doc in documents %}
+                <div class="document-item">
+                    <h3>{{ doc.name|default('Document sans nom') }}</h3>
+                    <div>
+                        <strong>ID:</strong> <span class="id-badge">{{ doc.id|default('N/A') }}</span>
+                    </div>
+                    <div>
+                        <strong>Nature:</strong> {{ doc.nature|default('inconnu') }}
+                    </div>
+                    <div>
+                        <strong>Parse Anchors:</strong> {{ doc.parse_anchors|default('N/A') ? 'Oui' : 'Non' }}
+                    </div>
+                    <div>
+                        <strong>Position:</strong> {{ doc.position|default('N/A') }}
+                    </div>
+                    <div>
+                        <strong>Pages:</strong> {{ doc.nb_pages|default('N/A') }}
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <a href="#" class="btn btn-info" style="margin-right: 5px;">Voir</a>
+                        <a href="{{ path('test_yroutrust_doc_delete', {
+                            'srId': signature_request_id,
+                            'docId': doc.id
+                        }) }}" class="btn btn-danger" 
+                           onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce document?');">Supprimer</a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="test-card">
+        <h2>Données brutes</h2>
+        {% if raw %}
+            <div class="result-box">{{ raw|raw }}</div>
+        {% endif %}
+    </div>
+
+    <div style="margin-top: 20px;">
+        <a href="{{ path('test_yroutrust_doc_upload', {'id': signature_request_id}) }}" 
+           class="btn btn-success">+ Ajouter un Document</a>
+        <a href="{{ path('test_yroutrust_sr_info', {'id': signature_request_id}) }}" 
+           class="btn btn-info">← Retour aux détails</a>
+    </div>
+{% endblock %}

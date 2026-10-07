@@ -1,0 +1,40 @@
+{# templates/test_youtrust/error.html.twig #}
+{% extends 'test_youtrust/base.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block test_content %}
+    <h1>❌ {{ title }}</h1>
+    
+    <div class="test-card">
+        <h2>Erreur rencontrée</h2>
+        
+        <div class="alert alert-error">
+            <strong>Message d'erreur:</strong> {{ error }}
+        </div>
+
+        {% if signature_request_id is defined %}
+            <p><strong>ID Signature Request:</strong> {{ signature_request_id }}</p>
+        {% endif %}
+        
+        {% if document_id is defined %}
+            <p><strong>ID Document:</strong> {{ document_id }}</p>
+        {% endif %}
+        
+        {% if signer_id is defined %}
+            <p><strong>ID Signataire:</strong> {{ signer_id }}</p>
+        {% endif %}
+    </div>
+
+    {% if trace is defined %}
+        <div class="test-card">
+            <h2>Trace complète (pour le débogage)</h2>
+            <div class="result-box">{{ trace }}</div>
+        </div>
+    {% endif %}
+
+    <div style="margin-top: 20px;">
+        <a href="{{ path('test_yroutrust_workflow') }}" class="btn btn-success">Réessayer</a>
+        <a href="{{ path('test_yroutrust_index') }}" class="btn btn-warning">← Retour au menu</a>
+    </div>
+{% endblock %}

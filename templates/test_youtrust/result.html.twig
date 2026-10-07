@@ -1,0 +1,58 @@
+{# templates/test_youtrust/result.html.twig #}
+{% extends 'test_youtrust/base.html.twig' %}
+
+{% block title %}{{ title }} - Résultat{% endblock %}
+
+{% block test_content %}
+    <h1>✅ {{ title }}</h1>
+    
+    <div class="test-card">
+        <h2>Résultat de l'opération</h2>
+        
+        {% if raw %}
+            <div class="result-box">{{ raw|raw }}</div>
+        {% else %}
+            <p>Pas de données à afficher</p>
+        {% endif %}
+    </div>
+
+    {% if result is defined and result is iterable %}
+        <div class="test-card">
+            <h2>Données structurées</h2>
+            
+            {% if signature_request_id is defined %}
+                <div class="form-group">
+                    <label>ID Signature Request:</label>
+                    <div class="id-badge">{{ signature_request_id }}</div>
+                </div>
+            {% endif %}
+            
+            {% if document_id is defined %}
+                <div class="form-group">
+                    <label>ID Document:</label>
+                    <div class="id-badge">{{ document_id }}</div>
+                </div>
+            {% endif %}
+            
+            {% if signer_id is defined %}
+                <div class="form-group">
+                    <label>ID Signataire:</label>
+                    <div class="id-badge">{{ signer_id }}</div>
+                </div>
+            {% endif %}
+
+            <h3>Autres données:</h3>
+            <pre style="background: white; padding: 10px; border-radius: 4px; overflow-x: auto;">{{ dump(result) }}</pre>
+        </div>
+    {% endif %}
+
+    <div style="margin-top: 20px;">
+        {% if signature_request_id is defined %}
+            <a href="{{ path('test_yroutrust_sr_info', {'id': signature_request_id}) }}" 
+               class="btn btn-info">Voir les détails</a>
+            <a href="{{ path('test_yroutrust_sr_list') }}" class="btn btn-primary">Voir la liste</a>
+        {% endif %}
+        <a href="{{ path('test_yroutrust_workflow') }}" class="btn btn-success">Nouveau workflow</a>
+        <a href="{{ path('test_yroutrust_index') }}" class="btn btn-warning">← Retour au menu</a>
+    </div>
+{% endblock %}

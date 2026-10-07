@@ -1,0 +1,72 @@
+{# templates/test_youtrust/signers_list.html.twig #}
+{% extends 'test_youtrust/base.html.twig' %}
+
+{% block title %}Liste des Signataires{% endblock %}
+
+{% block test_content %}
+    <h1>👥 Liste des Signataires</h1>
+    
+    <p>Signature Request ID: <span class="id-badge">{{ signature_request_id }}</span></p>
+
+    <div class="test-card">
+        <h2>Signataires ({{ signers|length }})</h2>
+        
+        {% if signers is empty %}
+            <p>Aucun signataire trouvé pour cette Signature Request.</p>
+        {% else %}
+            {% for signer in signers %}
+                <div class="signer-item">
+                    <h3>{{ signer.info.first_name|default('') }} {{ signer.info.last_name|default('') }}</h3>
+                    <div>
+                        <strong>ID:</strong> <span class="id-badge">{{ signer.id|default('N/A') }}</span>
+                    </div>
+                    <div>
+                        <strong>Email:</strong> {{ signer.info.email|default('N/A') }}
+                    </div>
+                    <div>
+                        <strong>Téléphone:</strong> {{ signer.info.phone_number|default('N/A') }}
+                    </div>
+                    <div>
+                        <strong>Locale:</strong> {{ signer.info.locale|default('N/A') }}
+                    </div>
+                    <div>
+                        <strong>Niveau de signature:</strong> {{ signer.signature_level|default('N/A') }}
+                    </div>
+                    <div>
+                        <strong>Mode de livraison:</strong> {{ signer.delivery_mode|default('N/A') }}
+                    </div>
+                    <div>
+                        <strong>Authentification:</strong> {{ signer.signature_authentication_mode|default('N/A') }}
+                    </div>
+                    <div>
+                        <strong>Statut:</strong> {{ signer.status|default('N/A') }}
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <a href="#" class="btn btn-info" style="margin-right: 5px;">Voir</a>
+                        <a href="{{ path('test_yroutrust_signer_delete', {
+                            'srId': signature_request_id,
+                            'signerId': signer.id
+                        }) }}" class="btn btn-danger" 
+                           onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce signataire?');">Supprimer</a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="test-card">
+        <h2>Données brutes</h2>
+        {% if raw %}
+            <div class="result-box">{{ raw|raw }}</div>
+        {% endif %}
+    </div>
+
+    <div style="margin-top: 20px;">
+        <a href="{{ path('test_yroutrust_signer_add', {'id': signature_request_id}) }}" 
+           class="btn btn-success">+ Ajouter un Signataire</a>
+        <a href="{{ path('test_yroutrust_sr_activate', {'id': signature_request_id}) }}" 
+           class="btn btn-primary">⚡ Activer la Signature Request</a>
+        <a href="{{ path('test_yroutrust_sr_info', {'id': signature_request_id}) }}" 
+           class="btn btn-info">← Retour aux détails</a>
+    </div>
+{% endblock %}
