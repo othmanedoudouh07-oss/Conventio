@@ -33,6 +33,10 @@
                             <a class="nav-link {{ currentRoute == 'app_demo' ? 'active' }}"
                                href="{{ path('app_demo') }}">Démo Assets</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ currentRoute starts with 'test_yroutrust' ? 'active' }}"
+                               href="{{ path('test_yroutrust_index') }}">Test YouTrust</a>
+                        </li>
                     </ul>
                     <ul class="navbar-nav align-items-center gap-2">
                         {% if app.user %}

@@ -39,6 +39,7 @@ security:
     # Easy way to control access for large sections of your site
     # Note: Only the *first* access control that matches will be used
     access_control:
+        - { path: ^/test, roles: PUBLIC_ACCESS }  # Accès public aux pages de test
         - { path: ^/login, roles: PUBLIC_ACCESS }
         - { path: ^/logout, role: PUBLIC_ACCESS }
          # This ensures that the form can only be accessed when two-factor authentication is in progress.

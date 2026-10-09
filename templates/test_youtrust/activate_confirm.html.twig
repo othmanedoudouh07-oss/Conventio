@@ -26,6 +26,7 @@
         </ul>
         
         <form method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token("youtrust_form") }}">
             <button type="submit" class="btn btn-success" 
                     onclick="return confirm('Êtes-vous sûr de vouloir activer cette Signature Request? Des emails vont être envoyés aux signataires.');">
                 ✅ Oui, activer la Signature Request

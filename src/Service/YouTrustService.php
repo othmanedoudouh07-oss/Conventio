@@ -14,28 +14,32 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Service Symfony pour interagir avec l'API YouTrust (ex-YouSign).
- * 
+ *
  * Ce service permet de:
  * - Initier des Signature Requests
  * - Gérer les documents à signer
  * - Gérer les signataires
  * - Activer les Signature Requests
- * 
+ *
  * @package App\Service
  */
 class YouTrustService
 {
     private HttpClientInterface $httpClient;
     private LoggerInterface $logger;
-    
+
     // Configuration de base
     private string $baseUrl;
     private string $apiToken;
     
+    // Stockage des logs pour affichage dans l'interface
+    private array $logMessages = [];
+
     // Paramètres par défaut pour la création de Signature Request
     private string $defaultName = 'Convention de stage';
     private string $defaultExternalId = '';
     private string $defaultCustomName = 'Lycée Gabriel Fauré';
+    private string $defaultSenderEmail = '';
     private string $defaultRequestSubject = 'Convention de stage à signer';
     private string $defaultRequestBody = 'Merci de signer cette convention de stage.';
     private string $defaultReminderSubject = '[Rappel]: Convention de stage à signer';
@@ -46,13 +50,13 @@ class YouTrustService
     private bool $defaultSignersAllowedToDecline = false;
     private int $defaultReminderIntervalInDays = 1;
     private int $defaultReminderMaxOccurrences = 5;
-    
+
     // Paramètres pour les signataires
     private string $defaultSignerLocale = 'fr';
     private string $defaultSignatureLevel = 'electronic_signature';
     private string $defaultDeliveryMode = 'email';
-    private string $defaultSignatureAuthenticationMode = 'otp_sms';
-    
+    private string $defaultSignatureAuthenticationMode = 'no_otp';
+
     // Paramètres pour les documents
     private string $defaultDocumentNature = 'signable_document';
     private bool $defaultParseAnchors = true;
@@ -113,6 +117,15 @@ class YouTrustService
     public function setDefaultCustomName(string $customName): self
     {
         $this->defaultCustomName = $customName;
+        return $this;
+    }
+
+    /**
+     * Définit l'email de l'expéditeur.
+     */
+    public function setDefaultSenderEmail(string $senderEmail): self
+    {
+        $this->defaultSenderEmail = $senderEmail;
         return $this;
     }
 
@@ -264,7 +277,7 @@ class YouTrustService
 
     /**
      * 1. Initie une nouvelle Signature Request.
-     * 
+     *
      * @param array $overrides Paramètres spécifiques à cette requête (override les défauts)
      * @return array
      * @throws TransportExceptionInterface
@@ -284,6 +297,7 @@ class YouTrustService
                 'sender' => [
                     'type' => 'custom',
                     'custom_name' => $overrides['custom_name'] ?? $this->defaultCustomName,
+                    'email' => $overrides['sender_email'] ?? $this->defaultSenderEmail,
                 ],
                 'custom_text' => [
                     'request_subject' => $overrides['request_subject'] ?? $this->defaultRequestSubject,
@@ -293,12 +307,12 @@ class YouTrustService
                 ],
             ],
             'name' => $overrides['name'] ?? $this->defaultName,
-            'ordered_signers' => $overrides['ordered_signers'] ?? $this->defaultOrderedSigners,
+            'ordered_signers' => $this->normalizeBool($overrides['ordered_signers'] ?? $this->defaultOrderedSigners),
             'smart_anchors_resolution' => 'on_activation',
             'timezone' => $overrides['timezone'] ?? $this->defaultTimezone,
             'external_id' => $overrides['external_id'] ?? $this->defaultExternalId,
             'audit_trail_locale' => $overrides['audit_trail_locale'] ?? $this->defaultAuditTrailLocale,
-            'signers_allowed_to_decline' => $overrides['signers_allowed_to_decline'] ?? $this->defaultSignersAllowedToDecline,
+            'signers_allowed_to_decline' => $this->normalizeBool($overrides['signers_allowed_to_decline'] ?? $this->defaultSignersAllowedToDecline),
         ];
 
         // Filtrer les valeurs null
@@ -322,7 +336,7 @@ class YouTrustService
 
     /**
      * 2. Liste toutes les Signature Requests.
-     * 
+     *
      * @param array $queryParams Paramètres de requête optionnels
      * @return array
      */
@@ -343,7 +357,7 @@ class YouTrustService
 
     /**
      * 3. Annule une Signature Request.
-     * 
+     *
      * @param string $signatureRequestId ID de la Signature Request
      * @return array
      */
@@ -363,7 +377,7 @@ class YouTrustService
 
     /**
      * 4. Upload un document à une Signature Request.
-     * 
+     *
      * @param string $signatureRequestId ID de la Signature Request
      * @param string $filePath Chemin vers le fichier à uploader
      * @param array $overrides Paramètres spécifiques à ce document
@@ -377,11 +391,11 @@ class YouTrustService
 
         $fileContent = file_get_contents($filePath);
         $fileName = basename($filePath);
-        
+
         $formData = new FormDataPart([
             'file' => DataPart::fromPath($filePath),
             'nature' => $overrides['nature'] ?? $this->defaultDocumentNature,
-            'parse_anchors' => $overrides['parse_anchors'] ?? $this->defaultParseAnchors,
+            'parse_anchors' => $this->normalizeBool($overrides['parse_anchors'] ?? $this->defaultParseAnchors),
         ]);
 
         $response = $this->httpClient->request('POST', $this->baseUrl . '/v3/signature_requests/' . $signatureRequestId . '/documents', [
@@ -402,7 +416,7 @@ class YouTrustService
 
     /**
      * 4b. Upload un document à partir de contenu binaire.
-     * 
+     *
      * @param string $signatureRequestId ID de la Signature Request
      * @param string $fileContent Contenu binaire du fichier
      * @param string $fileName Nom du fichier
@@ -414,7 +428,7 @@ class YouTrustService
         $formData = new FormDataPart([
             'file' => new DataPart($fileContent, $fileName),
             'nature' => $overrides['nature'] ?? $this->defaultDocumentNature,
-            'parse_anchors' => $overrides['parse_anchors'] ?? $this->defaultParseAnchors,
+            'parse_anchors' => $this->normalizeBool($overrides['parse_anchors'] ?? $this->defaultParseAnchors),
         ]);
 
         $response = $this->httpClient->request('POST', $this->baseUrl . '/v3/signature_requests/' . $signatureRequestId . '/documents', [
@@ -435,7 +449,7 @@ class YouTrustService
 
     /**
      * 5. Liste les documents d'une Signature Request.
-     * 
+     *
      * @param string $signatureRequestId ID de la Signature Request
      * @return array
      */
@@ -455,7 +469,7 @@ class YouTrustService
 
     /**
      * 6. Supprime un document d'une Signature Request.
-     * 
+     *
      * @param string $signatureRequestId ID de la Signature Request
      * @param string $documentId ID du document
      * @return array
@@ -476,7 +490,7 @@ class YouTrustService
 
     /**
      * 7. Ajoute un signataire à une Signature Request.
-     * 
+     *
      * @param string $signatureRequestId ID de la Signature Request
      * @param array $signerData Données du signataire
      * @return array
@@ -519,7 +533,7 @@ class YouTrustService
 
     /**
      * 8. Liste les signataires d'une Signature Request.
-     * 
+     *
      * @param string $signatureRequestId ID de la Signature Request
      * @return array
      */
@@ -539,7 +553,7 @@ class YouTrustService
 
     /**
      * 9. Supprime un signataire d'une Signature Request.
-     * 
+     *
      * @param string $signatureRequestId ID de la Signature Request
      * @param string $signerId ID du signataire
      * @return array
@@ -560,7 +574,7 @@ class YouTrustService
 
     /**
      * 10. Active une Signature Request.
-     * 
+     *
      * @param string $signatureRequestId ID de la Signature Request
      * @return array
      */
@@ -582,19 +596,19 @@ class YouTrustService
 
     /**
      * Méthode principale qui enchaîne toutes les étapes pour créer une Signature Request complète.
-     * 
+     *
      * Étapes:
      * 1. Initier la Signature Request
      * 2. Uploader le document
      * 3. Ajouter les 3 signataires
      * 4. Activer la Signature Request
-     * 
+     *
      * @param array $signatureRequestOverrides Paramètres pour la Signature Request
      * @param string $documentPath Chemin vers le document à signer
      * @param array $documentOverrides Paramètres pour le document
      * @param array $signers Liste des 3 signataires à ajouter
      * @return array Résultat final avec tous les IDs
-     * 
+     *
      * @throws TransportExceptionInterface
      * @throws ClientExceptionInterface
      * @throws RedirectionExceptionInterface
@@ -611,32 +625,32 @@ class YouTrustService
         // Étape 1: Initier la Signature Request
         $signatureRequest = $this->initiateSignatureRequest($signatureRequestOverrides);
         $signatureRequestId = $signatureRequest['id'] ?? null;
-        
+
         if (!$signatureRequestId) {
             throw new \RuntimeException('Impossible de créer la Signature Request: ID non retourné');
         }
-        
+
         $result['signature_request'] = $signatureRequest;
         $result['signature_request_id'] = $signatureRequestId;
 
         // Étape 2: Uploader le document
         $document = $this->uploadDocument($signatureRequestId, $documentPath, $documentOverrides);
         $documentId = $document['id'] ?? null;
-        
+
         if (!$documentId) {
             throw new \RuntimeException('Impossible d\'uploader le document: ID non retourné');
         }
-        
+
         $result['document'] = $document;
         $result['document_id'] = $documentId;
 
         // Étape 3: Ajouter les 3 signataires
         $result['signers'] = [];
-        
+
         if (empty($signers)) {
             throw new \InvalidArgumentException('Vous devez fournir au moins un signataire');
         }
-        
+
         if (count($signers) > 3) {
             $this->logger->warning('YouTrustService: Plus de 3 signataires fournis, seuls les 3 premiers seront ajoutés');
             $signers = array_slice($signers, 0, 3);
@@ -645,11 +659,11 @@ class YouTrustService
         foreach ($signers as $signerData) {
             $signer = $this->addSigner($signatureRequestId, $signerData);
             $signerId = $signer['id'] ?? null;
-            
+
             if (!$signerId) {
                 throw new \RuntimeException('Impossible d\'ajouter un signataire: ID non retourné');
             }
-            
+
             $result['signers'][] = [
                 'signer_data' => $signerData,
                 'response' => $signer,
@@ -657,9 +671,9 @@ class YouTrustService
             ];
         }
 
-        // Étape 4: Activer la Signature Request
-        $activation = $this->activateSignatureRequest($signatureRequestId);
-        $result['activation'] = $activation;
+        // Étape 4: Activer la Signature Request (désactivé pour éviter le double appel)
+        // $activation = $this->activateSignatureRequest($signatureRequestId);
+        // $result['activation'] = $activation;
 
         $this->logger->info('YouTrustService: Signature Request complète créée avec succès', [
             'signature_request_id' => $signatureRequestId,
@@ -672,7 +686,7 @@ class YouTrustService
 
     /**
      * Méthode pour créer une Signature Request complète avec 3 signataires en utilisant des DTOs.
-     * 
+     *
      * @param YouTrustSignatureRequestDto $signatureRequestDto
      * @param YouTrustDocumentDto $documentDto
      * @param YouTrustSignerDto[] $signerDtos
@@ -695,7 +709,7 @@ class YouTrustService
 
     /**
      * Gère la réponse HTTP et retourne le contenu décodé.
-     * 
+     *
      * @param mixed $response
      * @return array
      */
@@ -704,7 +718,7 @@ class YouTrustService
         try {
             $statusCode = $response->getStatusCode();
             $content = $response->getContent(false);
-            
+
             if ($statusCode >= 200 && $statusCode < 300) {
                 $data = json_decode($content, true);
                 if (json_last_error() !== JSON_ERROR_NONE) {
@@ -716,15 +730,15 @@ class YouTrustService
                 }
                 return $data ?? [];
             }
-            
+
             // Gestion des erreurs
             $this->logger->error('YouTrustService: Erreur API', [
                 'status_code' => $statusCode,
                 'content' => $content,
             ]);
-            
+
             throw new \RuntimeException("Erreur API YouTrust: HTTP {$statusCode} - " . $content);
-            
+
         } catch (TransportExceptionInterface $e) {
             $this->logger->error('YouTrustService: Erreur de transport', [
                 'error' => $e->getMessage(),
@@ -735,7 +749,7 @@ class YouTrustService
 
     /**
      * Log une requête API.
-     * 
+     *
      * @param string $method
      * @param string $path
      * @param mixed $data
@@ -743,12 +757,50 @@ class YouTrustService
      */
     private function logRequest(string $method, string $path, $data, int $statusCode): void
     {
-        $this->logger->debug('YouTrustService: Requête API', [
+        $logEntry = [
+            'timestamp' => date('Y-m-d H:i:s'),
             'method' => $method,
             'path' => $path,
             'status_code' => $statusCode,
             'data' => is_array($data) ? $data : [],
-        ]);
+        ];
+        
+        $this->logger->debug('YouTrustService: Requête API', $logEntry);
+        
+        // Stockage dans la propriété pour affichage dans l'interface
+        $this->logMessages[] = $logEntry;
+    }
+
+    /**
+     * Récupère tous les messages de log stockés.
+     */
+    public function getLogMessages(): array
+    {
+        return $this->logMessages;
+    }
+
+    /**
+     * Vide les messages de log stockés.
+     */
+    public function clearLogMessages(): void
+    {
+        $this->logMessages = [];
+    }
+
+    /**
+     * Normalise une valeur en booléen.
+     * Convertit les chaînes comme "on", "1", "true", "yes" en true,
+     * et les autres en false.
+     */
+    private function normalizeBool(mixed $value): bool
+    {
+        if (is_bool($value)) {
+            return $value;
+        }
+        if (is_string($value)) {
+            return in_array(strtolower($value), ['on', '1', 'true', 'yes']);
+        }
+        return (bool)$value;
     }
 
     // ==================== GETTERS ====================
@@ -788,7 +840,7 @@ class YouTrustSignatureRequestDto
     public function toArray(): array
     {
         $data = [];
-        
+
         if ($this->name !== null) $data['name'] = $this->name;
         if ($this->externalId !== null) $data['external_id'] = $this->externalId;
         if ($this->customName !== null) $data['custom_name'] = $this->customName;
@@ -802,7 +854,7 @@ class YouTrustSignatureRequestDto
         if ($this->signersAllowedToDecline !== null) $data['signers_allowed_to_decline'] = $this->signersAllowedToDecline;
         if ($this->reminderIntervalInDays !== null) $data['reminder_interval_in_days'] = $this->reminderIntervalInDays;
         if ($this->reminderMaxOccurrences !== null) $data['reminder_max_occurrences'] = $this->reminderMaxOccurrences;
-        
+
         return $data;
     }
 }
@@ -852,7 +904,7 @@ class YouTrustSignerDto
                 'email' => $this->email,
             ],
         ];
-        
+
         if ($this->phoneNumber !== null) {
             $data['info']['phone_number'] = $this->phoneNumber;
         }
@@ -868,7 +920,7 @@ class YouTrustSignerDto
         if ($this->signatureAuthenticationMode !== null) {
             $data['signature_authentication_mode'] = $this->signatureAuthenticationMode;
         }
-        
+
         return $data;
     }
 }

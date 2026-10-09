@@ -12,6 +12,7 @@
         <h2>Upload d'un Document</h2>
         
         <form method="post" enctype="multipart/form-data">
+            <input type="hidden" name="_token" value="{{ csrf_token("youtrust_form") }}">
             <div class="form-group">
                 <label for="document">Sélectionnez un fichier PDF:</label>
                 <input type="file" id="document" name="document" accept=".pdf" required>

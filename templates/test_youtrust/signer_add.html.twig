@@ -12,6 +12,7 @@
         <h2>Informations du Signataire</h2>
         
         <form method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token("youtrust_form") }}">
             <div class="form-group">
                 <label for="first_name">Prénom *:</label>
                 <input type="text" id="first_name" name="first_name" value="Jean" required>

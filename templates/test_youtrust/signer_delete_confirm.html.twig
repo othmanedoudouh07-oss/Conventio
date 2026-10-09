@@ -16,6 +16,7 @@
         <p>Si vous supprimez ce signataire, il ne pourra plus signer ce document.</p>
         
         <form method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token("youtrust_form") }}">
             <button type="submit" class="btn btn-danger" 
                     onclick="return confirm('Êtes-vous ABSOLUMENT sûr de vouloir supprimer ce signataire? Cette action ne peut pas être annulée.');">
                 ✅ Oui, supprimer ce signataire

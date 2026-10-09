@@ -12,6 +12,7 @@
         <h2>📄 Document à Signer</h2>
         
         <form method="post" enctype="multipart/form-data">
+            <input type="hidden" name="_token" value="{{ csrf_token("youtrust_form") }}">
             <div class="form-group">
                 <label for="document">Sélectionnez un fichier PDF:</label>
                 <input type="file" id="document" name="document" accept=".pdf" required>
@@ -53,6 +54,12 @@
         </div>
         
         <div class="form-group">
+            <label for="sender_email">Email de l'expéditeur:</label>
+            <input type="email" id="sender_email" name="sender_email" value="" placeholder="email@domaine.com" required>
+            <small>Obligatoire pour l'envoi des notifications par email</small>
+        </div>
+        
+        <div class="form-group">
             <label for="request_subject">Sujet de l'email:</label>
             <input type="text" id="request_subject" name="request_subject" value="Convention de stage à signer" placeholder="Sujet">
         </div>
@@ -74,73 +81,70 @@
     </div>
 
     <div class="test-card">
-        <h2>👥 Signataires (1-3)</h2>
+        <h2>👥 Signataires</h2>
         
-        <div class="form-group">
-            <label for="signer_count">Nombre de signataires:</label>
-            <select id="signer_count" name="signer_count" onchange="updateSignerForms()">
-                <option value="1" selected>1 signataire</option>
-                <option value="2">2 signataires</option>
-                <option value="3">3 signataires</option>
-            </select>
-        </div>
-
+        <p><small>Ajoutez jusqu'à 3 signataires. Le premier signataire est requis.</small></p>
+        
+        <button type="button" class="btn btn-primary" onclick="addSigner()">
+            ➕ Ajouter un signataire
+        </button>
+        
         <div id="signers-container">
-            {% for i in 1..1 %}
-                <div class="signer-form" id="signer-{{ i }}">
-                    <h3>Signataire {{ i }}</h3>
-                    <div class="form-group">
-                        <label for="signer_{{ i }}_first_name">Prénom:</label>
-                        <input type="text" id="signer_{{ i }}_first_name" name="signer_{{ i }}_first_name" 
-                               value="Signataire {{ i }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="signer_{{ i }}_last_name">Nom:</label>
-                        <input type="text" id="signer_{{ i }}_last_name" name="signer_{{ i }}_last_name" 
-                               value="Test" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="signer_{{ i }}_email">Email:</label>
-                        <input type="email" id="signer_{{ i }}_email" name="signer_{{ i }}_email" 
-                               value="test-{{ i }}@example.com" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="signer_{{ i }}_phone">Téléphone (optionnel):</label>
-                        <input type="tel" id="signer_{{ i }}_phone" name="signer_{{ i }}_phone" 
-                               value="+3360000000{{ i }}" placeholder="+33612345678">
-                    </div>
-                    <div class="form-group">
-                        <label for="signer_{{ i }}_locale">Locale:</label>
-                        <select id="signer_{{ i }}_locale" name="signer_{{ i }}_locale">
-                            <option value="fr" selected>Français</option>
-                            <option value="en">Anglais</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="signer_{{ i }}_signature_level">Niveau de signature:</label>
-                        <select id="signer_{{ i }}_signature_level" name="signer_{{ i }}_signature_level">
-                            <option value="electronic_signature" selected>Signature électronique</option>
-                            <option value="advanced_electronic_signature">Signature avancée</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="signer_{{ i }}_delivery_mode">Mode de livraison:</label>
-                        <select id="signer_{{ i }}_delivery_mode" name="signer_{{ i }}_delivery_mode">
-                            <option value="email" selected>Email</option>
-                            <option value="sms">SMS</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="signer_{{ i }}_auth_mode">Mode d'authentification:</label>
-                        <select id="signer_{{ i }}_auth_mode" name="signer_{{ i }}_auth_mode">
-                            <option value="no_otp" selected>Aucun OTP</option>
-                            <option value="otp_sms">OTP par SMS</option>
-                            <option value="otp_email">OTP par Email</option>
-                        </select>
-                    </div>
-                    <hr style="margin: 20px 0;">
+            {# Premier signataire par défaut #}
+            <div class="signer-form" id="signer-1">
+                <input type="hidden" name="signer_count" id="signer_count" value="1">
+                <h3>Signataire 1</h3>
+                <div class="form-group">
+                    <label for="signer_1_first_name">Prénom:</label>
+                    <input type="text" id="signer_1_first_name" name="signer_1_first_name" 
+                           value="Signataire 1" required>
                 </div>
-            {% endfor %}
+                <div class="form-group">
+                    <label for="signer_1_last_name">Nom:</label>
+                    <input type="text" id="signer_1_last_name" name="signer_1_last_name" 
+                           value="Test" required>
+                </div>
+                <div class="form-group">
+                    <label for="signer_1_email">Email:</label>
+                    <input type="email" id="signer_1_email" name="signer_1_email" 
+                           value="" placeholder="votre@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="signer_1_phone">Téléphone (optionnel):</label>
+                    <input type="tel" id="signer_1_phone" name="signer_1_phone" 
+                           placeholder="+33612345678">
+                </div>
+                <div class="form-group">
+                    <label for="signer_1_locale">Locale:</label>
+                    <select id="signer_1_locale" name="signer_1_locale">
+                        <option value="fr" selected>Français</option>
+                        <option value="en">Anglais</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="signer_1_signature_level">Niveau de signature:</label>
+                    <select id="signer_1_signature_level" name="signer_1_signature_level">
+                        <option value="electronic_signature" selected>Signature électronique</option>
+                        <option value="advanced_electronic_signature">Signature avancée</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="signer_1_delivery_mode">Mode de livraison:</label>
+                    <select id="signer_1_delivery_mode" name="signer_1_delivery_mode">
+                        <option value="email" selected>Email</option>
+                        <option value="sms">SMS</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="signer_1_auth_mode">Mode d'authentification:</label>
+                    <select id="signer_1_auth_mode" name="signer_1_auth_mode">
+                        <option value="no_otp" selected>Aucun OTP</option>
+                        <option value="otp_sms">OTP par SMS</option>
+                        <option value="otp_email">OTP par Email</option>
+                    </select>
+                </div>
+                <hr style="margin: 20px 0;">
+            </div>
         </div>
     </div>
 
@@ -163,72 +167,124 @@
     </div>
 
     <script>
-        function updateSignerForms() {
-            const count = document.getElementById('signer_count').value;
-            const container = document.getElementById('signers-container');
-            
-            // Supprimer les formulaires existants
-            container.innerHTML = '';
-            
-            // Ajouter les nouveaux formulaires
-            for (let i = 1; i <= count; i++) {
-                const signerHtml = `
-                    <div class="signer-form" id="signer-${i}">
-                        <h3>Signataire ${i}</h3>
-                        <div class="form-group">
-                            <label for="signer_${i}_first_name">Prénom:</label>
-                            <input type="text" id="signer_${i}_first_name" name="signer_${i}_first_name" 
-                                   value="Signataire ${i}" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="signer_${i}_last_name">Nom:</label>
-                            <input type="text" id="signer_${i}_last_name" name="signer_${i}_last_name" 
-                                   value="Test" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="signer_${i}_email">Email:</label>
-                            <input type="email" id="signer_${i}_email" name="signer_${i}_email" 
-                                   value="test-${i}@example.com" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="signer_${i}_phone">Téléphone (optionnel):</label>
-                            <input type="tel" id="signer_${i}_phone" name="signer_${i}_phone" 
-                                   value="+3360000000${i}" placeholder="+33612345678">
-                        </div>
-                        <div class="form-group">
-                            <label for="signer_${i}_locale">Locale:</label>
-                            <select id="signer_${i}_locale" name="signer_${i}_locale">
-                                <option value="fr" selected>Français</option>
-                                <option value="en">Anglais</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="signer_${i}_signature_level">Niveau de signature:</label>
-                            <select id="signer_${i}_signature_level" name="signer_${i}_signature_level">
-                                <option value="electronic_signature" selected>Signature électronique</option>
-                                <option value="advanced_electronic_signature">Signature avancée</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="signer_${i}_delivery_mode">Mode de livraison:</label>
-                            <select id="signer_${i}_delivery_mode" name="signer_${i}_delivery_mode">
-                                <option value="email" selected>Email</option>
-                                <option value="sms">SMS</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="signer_${i}_auth_mode">Mode d'authentification:</label>
-                            <select id="signer_${i}_auth_mode" name="signer_${i}_auth_mode">
-                                <option value="no_otp" selected>Aucun OTP</option>
-                                <option value="otp_sms">OTP par SMS</option>
-                                <option value="otp_email">OTP par Email</option>
-                            </select>
-                        </div>
-                        <hr style="margin: 20px 0;">
-                    </div>
-                `;
-                container.innerHTML += signerHtml;
+        let signerCount = 1;
+        const maxSigners = 3;
+
+        function addSigner() {
+            if (signerCount >= maxSigners) {
+                alert('Maximum de ' + maxSigners + ' signataires atteint');
+                return;
             }
+
+            signerCount++;
+            const container = document.getElementById('signers-container');
+            const countInput = document.getElementById('signer_count');
+            countInput.value = signerCount;
+
+            const signerHtml = `
+                <div class="signer-form" id="signer-${signerCount}">
+                    <h3>Signataire ${signerCount}</h3>
+                    <div class="form-group">
+                        <label for="signer_${signerCount}_first_name">Prénom:</label>
+                        <input type="text" id="signer_${signerCount}_first_name" name="signer_${signerCount}_first_name" 
+                               value="Signataire ${signerCount}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signer_${signerCount}_last_name">Nom:</label>
+                        <input type="text" id="signer_${signerCount}_last_name" name="signer_${signerCount}_last_name" 
+                               value="Test" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signer_${signerCount}_email">Email:</label>
+                        <input type="email" id="signer_${signerCount}_email" name="signer_${signerCount}_email" 
+                               value="" placeholder="votre@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signer_${signerCount}_phone">Téléphone (optionnel):</label>
+                        <input type="tel" id="signer_${signerCount}_phone" name="signer_${signerCount}_phone" 
+                               placeholder="+33612345678">
+                    </div>
+                    <div class="form-group">
+                        <label for="signer_${signerCount}_locale">Locale:</label>
+                        <select id="signer_${signerCount}_locale" name="signer_${signerCount}_locale">
+                            <option value="fr" selected>Français</option>
+                            <option value="en">Anglais</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="signer_${signerCount}_signature_level">Niveau de signature:</label>
+                        <select id="signer_${signerCount}_signature_level" name="signer_${signerCount}_signature_level">
+                            <option value="electronic_signature" selected>Signature électronique</option>
+                            <option value="advanced_electronic_signature">Signature avancée</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="signer_${signerCount}_delivery_mode">Mode de livraison:</label>
+                        <select id="signer_${signerCount}_delivery_mode" name="signer_${signerCount}_delivery_mode">
+                            <option value="email" selected>Email</option>
+                            <option value="sms">SMS</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="signer_${signerCount}_auth_mode">Mode d'authentification:</label>
+                        <select id="signer_${signerCount}_auth_mode" name="signer_${signerCount}_auth_mode">
+                            <option value="no_otp" selected>Aucun OTP</option>
+                            <option value="otp_sms">OTP par SMS</option>
+                            <option value="otp_email">OTP par Email</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn btn-danger btn-small" onclick="removeSigner(${signerCount})" style="margin-bottom: 15px;">
+                        ❌ Supprimer ce signataire
+                    </button>
+                    <hr style="margin: 20px 0;">
+                </div>
+            `;
+
+            container.innerHTML += signerHtml;
+        }
+
+        function removeSigner(id) {
+            if (id <= 1) {
+                alert('Vous devez garder au moins un signataire');
+                return;
+            }
+
+            const signerDiv = document.getElementById('signer-' + id);
+            signerDiv.remove();
+            signerCount--;
+            document.getElementById('signer_count').value = signerCount;
+
+            // Renumérotage (optionnel, mais plus propre)
+            reorderSigners();
+        }
+
+        function reorderSigners() {
+            const signers = document.querySelectorAll('.signer-form');
+            signers.forEach((signerDiv, index) => {
+                const newId = index + 1;
+                signerDiv.id = 'signer-' + newId;
+                
+                // Mettre à jour tous les éléments dans ce signataire
+                const inputs = signerDiv.querySelectorAll('input, select');
+                inputs.forEach(input => {
+                    const name = input.name;
+                    if (name && name.includes('signer_')) {
+                        const parts = name.split('_');
+                        parts[1] = newId;
+                        input.name = parts.join('_');
+                        input.id = parts.join('_');
+                    }
+                });
+                
+                // Mettre à jour le titre
+                const h3 = signerDiv.querySelector('h3');
+                if (h3) {
+                    h3.textContent = 'Signataire ' + newId;
+                }
+            });
+
+            signerCount = signers.length;
+            document.getElementById('signer_count').value = signerCount;
         }
     </script>
 {% endblock %}

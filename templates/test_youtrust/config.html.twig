@@ -10,6 +10,7 @@
         <h2>Configuration de Base</h2>
         
         <form method="post" action="{{ path('test_yroutrust_config_update') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token("youtrust_form") }}">
             <div class="form-group">
                 <label for="base_url">URL de base de l'API:</label>
                 <input type="text" id="base_url" name="base_url" 
@@ -31,6 +32,7 @@
         <h2>Paramètres par Défaut - Signature Request</h2>
         
         <form method="post" action="{{ path('test_yroutrust_config_update') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token("youtrust_form") }}">
             <div class="form-group">
                 <label for="name">Nom:</label>
                 <input type="text" id="name" name="name" value="Convention de stage" placeholder="Nom par défaut">
@@ -110,6 +112,7 @@
         <h2>Paramètres par Défaut - Signataires</h2>
         
         <form method="post" action="{{ path('test_yroutrust_config_update') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token("youtrust_form") }}">
             <div class="form-group">
                 <label for="signer_locale">Locale des signataires:</label>
                 <input type="text" id="signer_locale" name="signer_locale" value="fr" placeholder="Locale">
@@ -149,6 +152,7 @@
         <h2>Paramètres par Défaut - Documents</h2>
         
         <form method="post" action="{{ path('test_yroutrust_config_update') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token("youtrust_form") }}">
             <div class="form-group">
                 <label for="document_nature">Nature du document:</label>
                 <select id="document_nature" name="document_nature">

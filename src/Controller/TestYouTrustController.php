@@ -15,10 +15,10 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  * Contrôleur de test pour YouTrustService.
- * 
+ *
  * Ce contrôleur permet de tester toutes les fonctionnalités du service YouTrust
  * via une interface web simple et interactive.
- * 
+ *
  * ATTENTION: Ce contrôleur ne doit être utilisé qu'en environnement de développement!
  */
 #[Route('/test/yroutrust')]
@@ -27,6 +27,16 @@ class TestYouTrustController extends AbstractController
     public function __construct(
         private YouTrustService $youTrustService
     ) {}
+
+    /**
+     * Méthode helper pour rendre une vue avec les logs YouTrust.
+     */
+    private function renderWithLogs(string $view, array $data = []): Response
+    {
+        $data['logs'] = $this->youTrustService->getLogMessages();
+        $this->youTrustService->clearLogMessages();
+        return $this->render($view, $data);
+    }
 
     // ==================== PAGE D'ACCUEIL ====================
 
@@ -44,7 +54,7 @@ class TestYouTrustController extends AbstractController
         $baseUrl = $this->youTrustService->getBaseUrl();
         $apiToken = substr($this->youTrustService->getApiToken(), 0, 8) . '...';
 
-        return $this->render('test_youtrust/index.html.twig', [
+        return $this->renderWithLogs('test_youtrust/index.html.twig', [
             'base_url' => $baseUrl,
             'api_token' => $apiToken,
             'service_class' => YouTrustService::class,
@@ -63,7 +73,7 @@ class TestYouTrustController extends AbstractController
             throw $this->createAccessDeniedException('Accès refusé');
         }
 
-        return $this->render('test_youtrust/config.html.twig', [
+        return $this->renderWithLogs('test_youtrust/config.html.twig', [
             'base_url' => $this->youTrustService->getBaseUrl(),
             'api_token' => substr($this->youTrustService->getApiToken(), 0, 8) . '...',
         ]);
@@ -80,12 +90,12 @@ class TestYouTrustController extends AbstractController
         }
 
         $data = $request->request->all();
-        
+
         if (isset($data['base_url']) && !empty($data['base_url'])) {
             $this->youTrustService->setBaseUrl($data['base_url']);
             $this->addFlash('success', 'URL de base mise à jour');
         }
-        
+
         if (isset($data['api_token']) && !empty($data['api_token'])) {
             $this->youTrustService->setApiToken($data['api_token']);
             $this->addFlash('success', 'Token API mis à jour');
@@ -132,20 +142,28 @@ class TestYouTrustController extends AbstractController
             throw $this->createAccessDeniedException('Accès refusé');
         }
 
+        // Debug: vérifions la méthode HTTP
+        if (!$request->isMethod('POST') && !$request->isMethod('GET')) {
+            $this->addFlash('error', 'Méthode HTTP invalide: ' . $request->getMethod());
+        }
+
         if ($request->isMethod('POST')) {
+            // Message de debug : le formulaire a été soumis
+            $this->addFlash('info', 'Formulaire soumis avec succès. Traitement en cours...');
+
             try {
                 $data = $request->request->all();
-                
+
                 $result = $this->youTrustService->initiateSignatureRequest($data);
-                
-                return $this->render('test_youtrust/result.html.twig', [
+
+                return $this->renderWithLogs('test_youtrust/result.html.twig', [
                     'title' => 'Création de Signature Request',
                     'result' => $result,
                     'raw' => json_encode($result, JSON_PRETTY_PRINT),
                     'signature_request_id' => $result['id'] ?? null,
                 ]);
             } catch (\Exception $e) {
-                return $this->render('test_youtrust/error.html.twig', [
+                return $this->renderWithLogs('test_youtrust/error.html.twig', [
                     'title' => 'Erreur - Création de Signature Request',
                     'error' => $e->getMessage(),
                     'trace' => $e->getTraceAsString(),
@@ -153,7 +171,7 @@ class TestYouTrustController extends AbstractController
             }
         }
 
-        return $this->render('test_youtrust/signature_request_create.html.twig');
+        return $this->renderWithLogs('test_youtrust/signature_request_create.html.twig');
     }
 
     /**
@@ -169,7 +187,7 @@ class TestYouTrustController extends AbstractController
         try {
             $page = $request->query->getInt('page', 1);
             $perPage = $request->query->getInt('per_page', 10);
-            
+
             $result = $this->youTrustService->listSignatureRequests([
                 'page' => $page,
                 'per_page' => $perPage,
@@ -180,7 +198,7 @@ class TestYouTrustController extends AbstractController
             $signatureRequests = $result['data'] ?? [];
             $nextCursor = $result['meta']['next_cursor'] ?? null;
 
-            return $this->render('test_youtrust/signature_requests_list.html.twig', [
+            return $this->renderWithLogs('test_youtrust/signature_requests_list.html.twig', [
                 'signature_requests' => $signatureRequests,
                 'page' => $page,
                 'per_page' => $perPage,
@@ -188,7 +206,7 @@ class TestYouTrustController extends AbstractController
                 'raw' => json_encode($result, JSON_PRETTY_PRINT),
             ]);
         } catch (\Exception $e) {
-            return $this->render('test_youtrust/error.html.twig', [
+            return $this->renderWithLogs('test_youtrust/error.html.twig', [
                 'title' => 'Erreur - Liste des Signature Requests',
                 'error' => $e->getMessage(),
             ]);
@@ -208,14 +226,14 @@ class TestYouTrustController extends AbstractController
         try {
             $result = $this->youTrustService->cancelSignatureRequest($id);
 
-            return $this->render('test_youtrust/result.html.twig', [
+            return $this->renderWithLogs('test_youtrust/result.html.twig', [
                 'title' => 'Annulation de Signature Request',
                 'result' => $result,
                 'raw' => json_encode($result, JSON_PRETTY_PRINT),
                 'signature_request_id' => $id,
             ]);
         } catch (\Exception $e) {
-            return $this->render('test_youtrust/error.html.twig', [
+            return $this->renderWithLogs('test_youtrust/error.html.twig', [
                 'title' => 'Erreur - Annulation de Signature Request',
                 'error' => $e->getMessage(),
             ]);
@@ -237,7 +255,7 @@ class TestYouTrustController extends AbstractController
         if ($request->isMethod('POST')) {
             try {
                 $file = $request->files->get('document');
-                
+
                 if (!$file instanceof UploadedFile) {
                     $this->addFlash('error', 'Veuillez sélectionner un fichier');
                     return $this->redirect($request->headers->get('referer'));
@@ -257,13 +275,13 @@ class TestYouTrustController extends AbstractController
                 }
 
                 $result = $this->youTrustService->uploadDocument($id, $tempPath, $overrides);
-                
+
                 // Nettoyer le fichier temporaire
                 if (file_exists($tempPath)) {
                     unlink($tempPath);
                 }
 
-                return $this->render('test_youtrust/result.html.twig', [
+                return $this->renderWithLogs('test_youtrust/result.html.twig', [
                     'title' => 'Upload de Document',
                     'result' => $result,
                     'raw' => json_encode($result, JSON_PRETTY_PRINT),
@@ -271,7 +289,7 @@ class TestYouTrustController extends AbstractController
                     'document_id' => $result['id'] ?? null,
                 ]);
             } catch (\Exception $e) {
-                return $this->render('test_youtrust/error.html.twig', [
+                return $this->renderWithLogs('test_youtrust/error.html.twig', [
                     'title' => 'Erreur - Upload de Document',
                     'error' => $e->getMessage(),
                     'signature_request_id' => $id,
@@ -279,7 +297,7 @@ class TestYouTrustController extends AbstractController
             }
         }
 
-        return $this->render('test_youtrust/document_upload.html.twig', [
+        return $this->renderWithLogs('test_youtrust/document_upload.html.twig', [
             'signature_request_id' => $id,
         ]);
     }
@@ -297,13 +315,13 @@ class TestYouTrustController extends AbstractController
         try {
             $result = $this->youTrustService->listDocuments($id);
 
-            return $this->render('test_youtrust/documents_list.html.twig', [
+            return $this->renderWithLogs('test_youtrust/documents_list.html.twig', [
                 'signature_request_id' => $id,
                 'documents' => $result,
                 'raw' => json_encode($result, JSON_PRETTY_PRINT),
             ]);
         } catch (\Exception $e) {
-            return $this->render('test_youtrust/error.html.twig', [
+            return $this->renderWithLogs('test_youtrust/error.html.twig', [
                 'title' => 'Erreur - Liste des Documents',
                 'error' => $e->getMessage(),
                 'signature_request_id' => $id,
@@ -325,7 +343,7 @@ class TestYouTrustController extends AbstractController
             try {
                 $result = $this->youTrustService->deleteDocument($srId, $docId);
 
-                return $this->render('test_youtrust/result.html.twig', [
+                return $this->renderWithLogs('test_youtrust/result.html.twig', [
                     'title' => 'Suppression de Document',
                     'result' => $result,
                     'raw' => json_encode($result, JSON_PRETTY_PRINT),
@@ -333,7 +351,7 @@ class TestYouTrustController extends AbstractController
                     'document_id' => $docId,
                 ]);
             } catch (\Exception $e) {
-                return $this->render('test_youtrust/error.html.twig', [
+                return $this->renderWithLogs('test_youtrust/error.html.twig', [
                     'title' => 'Erreur - Suppression de Document',
                     'error' => $e->getMessage(),
                     'signature_request_id' => $srId,
@@ -342,7 +360,7 @@ class TestYouTrustController extends AbstractController
             }
         }
 
-        return $this->render('test_youtrust/document_delete_confirm.html.twig', [
+        return $this->renderWithLogs('test_youtrust/document_delete_confirm.html.twig', [
             'signature_request_id' => $srId,
             'document_id' => $docId,
         ]);
@@ -363,7 +381,7 @@ class TestYouTrustController extends AbstractController
         if ($request->isMethod('POST')) {
             try {
                 $data = $request->request->all();
-                
+
                 $signerData = [
                     'info' => [
                         'first_name' => $data['first_name'],
@@ -391,7 +409,7 @@ class TestYouTrustController extends AbstractController
 
                 $result = $this->youTrustService->addSigner($id, $signerData);
 
-                return $this->render('test_youtrust/result.html.twig', [
+                return $this->renderWithLogs('test_youtrust/result.html.twig', [
                     'title' => 'Ajout de Signataire',
                     'result' => $result,
                     'raw' => json_encode($result, JSON_PRETTY_PRINT),
@@ -399,7 +417,7 @@ class TestYouTrustController extends AbstractController
                     'signer_id' => $result['id'] ?? null,
                 ]);
             } catch (\Exception $e) {
-                return $this->render('test_youtrust/error.html.twig', [
+                return $this->renderWithLogs('test_youtrust/error.html.twig', [
                     'title' => 'Erreur - Ajout de Signataire',
                     'error' => $e->getMessage(),
                     'signature_request_id' => $id,
@@ -407,7 +425,7 @@ class TestYouTrustController extends AbstractController
             }
         }
 
-        return $this->render('test_youtrust/signer_add.html.twig', [
+        return $this->renderWithLogs('test_youtrust/signer_add.html.twig', [
             'signature_request_id' => $id,
         ]);
     }
@@ -425,13 +443,13 @@ class TestYouTrustController extends AbstractController
         try {
             $result = $this->youTrustService->listSigners($id);
 
-            return $this->render('test_youtrust/signers_list.html.twig', [
+            return $this->renderWithLogs('test_youtrust/signers_list.html.twig', [
                 'signature_request_id' => $id,
                 'signers' => $result,
                 'raw' => json_encode($result, JSON_PRETTY_PRINT),
             ]);
         } catch (\Exception $e) {
-            return $this->render('test_youtrust/error.html.twig', [
+            return $this->renderWithLogs('test_youtrust/error.html.twig', [
                 'title' => 'Erreur - Liste des Signataires',
                 'error' => $e->getMessage(),
                 'signature_request_id' => $id,
@@ -453,7 +471,7 @@ class TestYouTrustController extends AbstractController
             try {
                 $result = $this->youTrustService->deleteSigner($srId, $signerId);
 
-                return $this->render('test_youtrust/result.html.twig', [
+                return $this->renderWithLogs('test_youtrust/result.html.twig', [
                     'title' => 'Suppression de Signataire',
                     'result' => $result,
                     'raw' => json_encode($result, JSON_PRETTY_PRINT),
@@ -461,7 +479,7 @@ class TestYouTrustController extends AbstractController
                     'signer_id' => $signerId,
                 ]);
             } catch (\Exception $e) {
-                return $this->render('test_youtrust/error.html.twig', [
+                return $this->renderWithLogs('test_youtrust/error.html.twig', [
                     'title' => 'Erreur - Suppression de Signataire',
                     'error' => $e->getMessage(),
                     'signature_request_id' => $srId,
@@ -470,7 +488,7 @@ class TestYouTrustController extends AbstractController
             }
         }
 
-        return $this->render('test_youtrust/signer_delete_confirm.html.twig', [
+        return $this->renderWithLogs('test_youtrust/signer_delete_confirm.html.twig', [
             'signature_request_id' => $srId,
             'signer_id' => $signerId,
         ]);
@@ -494,14 +512,14 @@ class TestYouTrustController extends AbstractController
 
                 $this->addFlash('success', 'Signature Request activée avec succès! Les emails vont être envoyés.');
 
-                return $this->render('test_youtrust/result.html.twig', [
+                return $this->renderWithLogs('test_youtrust/result.html.twig', [
                     'title' => 'Activation de Signature Request',
                     'result' => $result,
                     'raw' => json_encode($result, JSON_PRETTY_PRINT),
                     'signature_request_id' => $id,
                 ]);
             } catch (\Exception $e) {
-                return $this->render('test_youtrust/error.html.twig', [
+                return $this->renderWithLogs('test_youtrust/error.html.twig', [
                     'title' => 'Erreur - Activation de Signature Request',
                     'error' => $e->getMessage(),
                     'signature_request_id' => $id,
@@ -509,7 +527,7 @@ class TestYouTrustController extends AbstractController
             }
         }
 
-        return $this->render('test_youtrust/activate_confirm.html.twig', [
+        return $this->renderWithLogs('test_youtrust/activate_confirm.html.twig', [
             'signature_request_id' => $id,
         ]);
     }
@@ -545,6 +563,7 @@ class TestYouTrustController extends AbstractController
                     'name' => $data['name'] ?? 'Convention de stage - ' . date('Y-m-d'),
                     'external_id' => $data['external_id'] ?? 'WORKFLOW-' . uniqid(),
                     'custom_name' => $data['custom_name'] ?? 'Mon Organisation',
+                    'sender_email' => $data['sender_email'] ?? '',
                     'request_subject' => $data['request_subject'] ?? 'Convention à signer',
                     'request_body' => $data['request_body'] ?? 'Merci de signer cette convention.',
                     'reminder_subject' => $data['reminder_subject'] ?? '[Rappel] Convention à signer',
@@ -554,7 +573,7 @@ class TestYouTrustController extends AbstractController
                 // Préparer les signataires
                 $signers = [];
                 $signerCount = min(3, (int)($data['signer_count'] ?? 1));
-                
+
                 for ($i = 1; $i <= $signerCount; $i++) {
                     if (!empty($data["signer_{$i}_email"])) {
                         $signers[] = [
@@ -607,18 +626,19 @@ class TestYouTrustController extends AbstractController
                     $this->addFlash('warning', 'Signature Request créée mais non activée. Vous devez l\'activer manuellement.');
                 }
 
-                return $this->render('test_youtrust/workflow_result.html.twig', [
+                return $this->renderWithLogs('test_youtrust/workflow_result.html.twig', [
                     'result' => $result,
                     'raw' => json_encode($result, JSON_PRETTY_PRINT),
                     'signature_request_id' => $result['signature_request_id'],
                     'document_id' => $result['document_id'] ?? null,
                     'signers' => $result['signers'] ?? [],
+                    'logs' => $logs,
                 ]);
             } catch (\Exception $e) {
                 if (isset($tempPath) && file_exists($tempPath)) {
                     unlink($tempPath);
                 }
-                return $this->render('test_youtrust/error.html.twig', [
+                return $this->renderWithLogs('test_youtrust/error.html.twig', [
                     'title' => 'Erreur - Workflow Complet',
                     'error' => $e->getMessage(),
                     'trace' => $e->getTraceAsString(),
@@ -626,7 +646,9 @@ class TestYouTrustController extends AbstractController
             }
         }
 
-        return $this->render('test_youtrust/workflow.html.twig');
+        return $this->renderWithLogs('test_youtrust/workflow.html.twig', [
+            'logs' => $this->youTrustService->getLogMessages(),
+        ]);
     }
 
     // ==================== UTILITAIRES ====================
@@ -648,13 +670,13 @@ class TestYouTrustController extends AbstractController
 
             // Essayer de récupérer les infos (malheureusement l'API YouTrust ne permet pas de get par ID)
             // Donc on affiche juste l'ID
-            return $this->render('test_youtrust/signature_request_info.html.twig', [
+            return $this->renderWithLogs('test_youtrust/signature_request_info.html.twig', [
                 'signature_request_id' => $id,
                 'documents' => $documents,
                 'signers' => $signers,
             ]);
         } catch (\Exception $e) {
-            return $this->render('test_youtrust/error.html.twig', [
+            return $this->renderWithLogs('test_youtrust/error.html.twig', [
                 'title' => 'Erreur - Informations Signature Request',
                 'error' => $e->getMessage(),
                 'signature_request_id' => $id,
