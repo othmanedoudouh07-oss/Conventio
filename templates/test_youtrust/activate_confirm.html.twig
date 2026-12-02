@@ -4,35 +4,43 @@
 {% block title %}Activer Signature Request{% endblock %}
 
 {% block test_content %}
-    <h1>⚡ Activer une Signature Request</h1>
-    
+    <h1 class="font-display heading-underline mb-8 text-3xl font-bold text-palm-950">
+        ⚡ Activer une Signature Request
+    </h1>
+
     <div class="test-card">
         <h2>Confirmation d'activation</h2>
-        
-        <p>Vous êtes sur le point d'activer la Signature Request avec l'ID: <span class="id-badge">{{ signature_request_id }}</span></p>
-        
-        <p><strong>⚠️ Attention:</strong></p>
-        <ul>
-            <li>Cette action va envoyer des emails à TOUS les signataires</li>
-            <li>Les signataires pourront commencer à signer le document</li>
-            <li>Cette action ne peut pas être annulée (mais vous pouvez annuler la Signature Request par la suite)</li>
-        </ul>
-        
-        <p><strong>Vérifiez que:</strong></p>
-        <ul>
+
+        <p class="mb-4 text-sm leading-relaxed">
+            Vous êtes sur le point d'activer la Signature Request avec l'ID : <code class="id-badge">{{ signature_request_id }}</code>
+        </p>
+
+        <div class="alert alert-warning mb-4">
+            <div>
+                <strong>⚠️ Attention :</strong>
+                <ul class="mt-1 list-disc space-y-1 pl-5">
+                    <li>Cette action va envoyer des emails à TOUS les signataires</li>
+                    <li>Les signataires pourront commencer à signer le document</li>
+                    <li>Cette action ne peut pas être annulée (mais vous pouvez annuler la Signature Request par la suite)</li>
+                </ul>
+            </div>
+        </div>
+
+        <p class="mb-2 text-sm font-semibold text-palm-900">Vérifiez que :</p>
+        <ul class="mb-6 list-disc space-y-1 pl-5 text-sm leading-relaxed">
             <li>Tous les signataires sont ajoutés</li>
             <li>Le document est uploadé</li>
             <li>Les emails des signataires sont corrects</li>
         </ul>
-        
-        <form method="post">
+
+        <form method="post" class="flex flex-wrap gap-3">
             <input type="hidden" name="_token" value="{{ csrf_token("youtrust_form") }}">
-            <button type="submit" class="btn btn-success" 
+            <button type="submit" class="btn btn-lagon"
                     onclick="return confirm('Êtes-vous sûr de vouloir activer cette Signature Request? Des emails vont être envoyés aux signataires.');">
                 ✅ Oui, activer la Signature Request
             </button>
-            <a href="{{ path('test_yroutrust_sr_info', {'id': signature_request_id}) }}" 
-               class="btn btn-warning">← Annuler</a>
+            <a href="{{ path('test_yroutrust_sr_info', {'id': signature_request_id}) }}"
+               class="btn btn-soleil">← Annuler</a>
         </form>
     </div>
 {% endblock %}

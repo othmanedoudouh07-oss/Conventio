@@ -4,28 +4,31 @@
 {% block title %}YouTrust Service Tester{% endblock %}
 
 {% block test_content %}
-    <h1>🧪 YouTrust Service Tester</h1>
-    
+    <h1 class="font-display heading-underline mb-8 text-3xl font-bold text-palm-950">
+        🧪 YouTrust Service Tester
+    </h1>
+
     <div class="test-card">
         <h2>⚙️ Configuration Actuelle</h2>
-        
-        <div class="form-group">
-            <label>URL de base de l'API:</label>
-            <div class="id-badge">{{ base_url }}</div>
-        </div>
-        
-        <div class="form-group">
-            <label>Clé API:</label>
-            <div class="id-badge">{{ api_token }}</div>
-        </div>
+
+        <dl class="grid gap-4 sm:grid-cols-2">
+            <div>
+                <dt class="form-label">URL de base de l'API :</dt>
+                <dd><code class="id-badge">{{ base_url }}</code></dd>
+            </div>
+            <div>
+                <dt class="form-label">Clé API :</dt>
+                <dd><code class="id-badge">{{ api_token }}</code></dd>
+            </div>
+        </dl>
     </div>
 
     <div class="test-card">
         <h2>📋 Menu Principal</h2>
-        
-        <div class="nav-test">
-            <a href="{{ path('test_yroutrust_config') }}" class="btn btn-primary">⚙️ Configurer les paramètres</a>
-            <a href="{{ path('test_yroutrust_workflow') }}" class="btn btn-success">🚀 Tester le Workflow Complet</a>
+
+        <div class="flex flex-wrap gap-3">
+            <a href="{{ path('test_yroutrust_config') }}" class="btn btn-outil">⚙️ Configurer les paramètres</a>
+            <a href="{{ path('test_yroutrust_workflow') }}" class="btn btn-lagon">🚀 Tester le Workflow Complet</a>
             <a href="{{ path('test_yroutrust_sr_create') }}" class="btn btn-primary">📝 Créer Signature Request</a>
             <a href="{{ path('test_yroutrust_sr_list') }}" class="btn btn-primary">📋 Lister Signature Requests</a>
         </div>
@@ -33,25 +36,29 @@
 
     <div class="test-card">
         <h2>📖 Documentation</h2>
-        
-        <p>Ce testeur vous permet de valider toutes les fonctionnalités du service YouTrustService.</p>
-        
-        <ul>
-            <li><strong>Configuration:</strong> Modifiez les paramètres par défaut pour les tests</li>
-            <li><strong>Workflow Complet:</strong> Testez l'enchaînement complet (création → document → signataires → activation)</li>
-            <li><strong>Méthodes Individuelles:</strong> Testez chaque méthode de l'API séparément</li>
+
+        <p class="mb-4 text-sm leading-relaxed">
+            Ce testeur vous permet de valider toutes les fonctionnalités du service YouTrustService.
+        </p>
+
+        <ul class="mb-4 list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
+            <li><strong>Configuration :</strong> Modifiez les paramètres par défaut pour les tests</li>
+            <li><strong>Workflow Complet :</strong> Testez l'enchaînement complet (création → document → signataires → activation)</li>
+            <li><strong>Méthodes Individuelles :</strong> Testez chaque méthode de l'API séparément</li>
         </ul>
-        
-        <p><strong>⚠️ Attention:</strong> Ce contrôleur ne fonctionne qu'en environnement de développement.</p>
+
+        <div class="alert alert-warning">
+            ⚠️ <span><strong>Attention :</strong> Ce contrôleur ne fonctionne qu'en environnement de développement.</span>
+        </div>
     </div>
 
     <div class="test-card">
         <h2>🔗 Liens Utile</h2>
-        
-        <ul>
-            <li><a href="https://developers.yousign.com/" target="_blank">Documentation YouTrust API</a></li>
-            <li><a href="https://status.yousign.com/" target="_blank">Status YouTrust</a></li>
-            <li><a href="{{ path('test_yroutrust_config') }}">Configurer le service</a></li>
+
+        <ul class="list-disc space-y-1.5 pl-5 text-sm">
+            <li><a href="https://developers.yousign.com/" target="_blank" class="font-medium text-lagon-700 hover:text-lagon-600 hover:underline">Documentation YouTrust API</a></li>
+            <li><a href="https://status.yousign.com/" target="_blank" class="font-medium text-lagon-700 hover:text-lagon-600 hover:underline">Status YouTrust</a></li>
+            <li><a href="{{ path('test_yroutrust_config') }}" class="font-medium text-lagon-700 hover:text-lagon-600 hover:underline">Configurer le service</a></li>
         </ul>
     </div>
 {% endblock %}

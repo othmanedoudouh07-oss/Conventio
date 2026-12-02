@@ -3,265 +3,119 @@
 
 {% block title %}YouTrust Tester - {{ parent() }}{% endblock %}
 
-{% block stylesheets %}
-    {{ parent() }}
-    <style>
-        .test-container {
-            max-width: 1200px;
-            margin: 20px auto;
-            padding: 20px;
-        }
-        .test-card {
-            background: #f8f9fa;
-            border-radius: 8px;
-            padding: 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        .test-card h2 {
-            color: #2c3e50;
-            border-bottom: 2px solid #3498db;
-            padding-bottom: 10px;
-            margin-bottom: 20px;
-        }
-        .form-group {
-            margin-bottom: 15px;
-        }
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-        .form-group input[type="text"],
-        .form-group input[type="email"],
-        .form-group input[type="number"],
-        .form-group select,
-        .form-group textarea {
-            width: 100%;
-            padding: 8px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-        }
-        .form-group textarea {
-            height: 100px;
-            font-family: monospace;
-        }
-        .btn {
-            display: inline-block;
-            padding: 8px 16px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            text-decoration: none;
-            font-size: 14px;
-            margin-right: 10px;
-            margin-bottom: 10px;
-        }
-        .btn-primary {
-            background: #3498db;
-            color: white;
-        }
-        .btn-primary:hover {
-            background: #2980b9;
-        }
-        .btn-success {
-            background: #27ae60;
-            color: white;
-        }
-        .btn-success:hover {
-            background: #229954;
-        }
-        .btn-danger {
-            background: #e74c3c;
-            color: white;
-        }
-        .btn-danger:hover {
-            background: #c0392b;
-        }
-        .btn-warning {
-            background: #f39c12;
-            color: white;
-        }
-        .btn-warning:hover {
-            background: #d35400;
-        }
-        .alert {
-            padding: 15px;
-            margin-bottom: 20px;
-            border-radius: 4px;
-        }
-        .alert-success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-        .alert-error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-        .alert-warning {
-            background: #fff3cd;
-            color: #856404;
-            border: 1px solid #ffeeba;
-        }
-        .alert-info {
-            background: #d1ecf1;
-            color: #0c5460;
-            border: 1px solid #bee5eb;
-        }
-        .result-box {
-            background: #1e1e1e;
-            color: #d4d4d4;
-            padding: 15px;
-            border-radius: 4px;
-            overflow-x: auto;
-            font-family: 'Courier New', monospace;
-            font-size: 12px;
-            white-space: pre;
-            margin: 15px 0;
-        }
-        .id-badge {
-            display: inline-block;
-            padding: 4px 8px;
-            background: #3498db;
-            color: white;
-            border-radius: 4px;
-            font-size: 12px;
-            margin: 5px 0;
-        }
-        .list-item {
-            padding: 10px;
-            margin: 5px 0;
-            background: white;
-            border-radius: 4px;
-            border-left: 4px solid #3498db;
-        }
-        .signer-item {
-            padding: 10px;
-            margin: 5px 0;
-            background: white;
-            border-radius: 4px;
-            border-left: 4px solid #27ae60;
-        }
-        .document-item {
-            padding: 10px;
-            margin: 5px 0;
-            background: white;
-            border-radius: 4px;
-            border-left: 4px solid #f39c12;
-        }
-        .nav-test {
-            background: #2c3e50;
-            padding: 15px;
-            margin-bottom: 20px;
-            border-radius: 4px;
-        }
-        .nav-test a {
-            color: white;
-            text-decoration: none;
-            margin-right: 15px;
-            padding: 5px 10px;
-            border-radius: 4px;
-        }
-        .nav-test a:hover {
-            background: #34495e;
-        }
-        .nav-test a.active {
-            background: #3498db;
-            font-weight: bold;
-        }
-    </style>
-{% endblock %}
-
 {% block body %}
     {# Démarrer la session pour le CSRF #}
     {% do app.request.getSession().start() %}
-    
-    {# Messages de statut en haut de page - Très visible #}
-    {# Messages de statut et erreurs API en haut de page #}
-    {% if app.flashes('success')|length > 0 or app.flashes('error')|length > 0 or app.flashes('info')|length > 0 or app.flashes('warning')|length > 0 or (logs is defined and logs|length > 0) %}
-        <div class="test-card" style="margin-bottom: 20px; border-left: 5px solid;">
-            <h2 style="margin-top: 0;">
-                📢 Messages de statut
+
+    <div class="test-container py-6">
+
+        {# En-tête de section YouTrust #}
+        <header class="mb-8">
+            <p class="mb-1 text-xs font-semibold uppercase tracking-widest text-lagon-700">
+                Banc d'essai — service de signature électronique
+            </p>
+            <h2 class="font-display text-2xl font-bold text-palm-950 sm:text-3xl">
+                YouTrust Tester
             </h2>
-            
-            {# Messages flash Symfony #}
-            {% for message in app.flashes('success') %}
-                <div style="padding: 10px; margin: 5px 0; background: #d4edda; color: #155724; border-radius: 4px; border-left: 4px solid #28a745;">
-                    ✅ <strong>Succès :</strong> {{ message }}
-                </div>
-            {% endfor %}
-            
-            {% for message in app.flashes('error') %}
-                <div style="padding: 10px; margin: 5px 0; background: #f8d7da; color: #721c24; border-radius: 4px; border-left: 4px solid #dc3545;">
-                    ❌ <strong>Erreur :</strong> {{ message }}
-                </div>
-            {% endfor %}
-            
-            {% for message in app.flashes('warning') %}
-                <div style="padding: 10px; margin: 5px 0; background: #fff3cd; color: #856404; border-radius: 4px; border-left: 4px solid #ffc107;">
-                    ⚠️ <strong>Attention :</strong> {{ message }}
-                </div>
-            {% endfor %}
-            
-            {% for message in app.flashes('info') %}
-                <div style="padding: 10px; margin: 5px 0; background: #d1ecf1; color: #0c5460; border-radius: 4px; border-left: 4px solid #17a2b8;">
-                    ℹ️ <strong>Information :</strong> {{ message }}
-                </div>
-            {% endfor %}
-            
-            {# Erreurs API depuis les logs #}
-            {% if logs is defined %}
-                {% for log in logs %}
-                    {% if log.status_code >= 400 %}
-                        <div style="padding: 10px; margin: 5px 0; background: #f8d7da; color: #721c24; border-radius: 4px; border-left: 4px solid #dc3545;">
-                            ❌ <strong>Erreur API ({{ log.status_code }}) :</strong> 
-                            {{ log.path }}<br>
-                            <small style="color: #500;">{{ log.detail|default('Voir les logs pour plus de détails') }}</small>
+            <div class="flag-stripe mt-3 h-1 w-44 rounded-full" aria-hidden="true"></div>
+        </header>
+
+        {# Navigation du module #}
+        <nav class="nav-test" aria-label="Navigation du module YouTrust">
+            <a href="{{ path('test_yroutrust_index') }}">🏠 Accueil</a>
+            <a href="{{ path('test_yroutrust_config') }}">⚙️ Configuration</a>
+            <a href="{{ path('test_yroutrust_workflow') }}">🚀 Workflow complet</a>
+            <a href="{{ path('test_yroutrust_sr_create') }}">📝 Signature Request</a>
+            <a href="{{ path('test_yroutrust_sr_list') }}">📋 Lister les Signature Requests</a>
+        </nav>
+
+        {# Messages de statut en haut de page - Très visible #}
+        {# Messages de statut et erreurs API en haut de page #}
+        {% if app.flashes('success')|length > 0 or app.flashes('error')|length > 0 or app.flashes('info')|length > 0 or app.flashes('warning')|length > 0 or (logs is defined and logs|length > 0) %}
+            <section class="test-card" aria-labelledby="youtrust-status-title">
+                <h2 id="youtrust-status-title">📢 Messages de statut</h2>
+
+                <div class="space-y-2">
+                    {# Messages flash Symfony #}
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success" role="status">
+                            <span>✅ <strong>Succès :</strong> {{ message }}</span>
                         </div>
-                    {% endif %}
-                {% endfor %}
-                
-                {% for log in logs %}
-                    {% if log.status_code >= 200 and log.status_code < 300 %}
-                        <div style="padding: 10px; margin: 5px 0; background: #d4edda; color: #155724; border-radius: 4px; border-left: 4px solid #28a745;">
-                            ✅ <strong>Requête API réussie ({{ log.status_code }}) :</strong> 
-                            {{ log.method }} {{ log.path }}
+                    {% endfor %}
+
+                    {% for message in app.flashes('error') %}
+                        <div class="alert alert-danger" role="status">
+                            <span>❌ <strong>Erreur :</strong> {{ message }}</span>
                         </div>
+                    {% endfor %}
+
+                    {% for message in app.flashes('warning') %}
+                        <div class="alert alert-warning" role="status">
+                            <span>⚠️ <strong>Attention :</strong> {{ message }}</span>
+                        </div>
+                    {% endfor %}
+
+                    {% for message in app.flashes('info') %}
+                        <div class="alert alert-info" role="status">
+                            <span>ℹ️ <strong>Information :</strong> {{ message }}</span>
+                        </div>
+                    {% endfor %}
+
+                    {# Erreurs API depuis les logs #}
+                    {% if logs is defined %}
+                        {% for log in logs %}
+                            {% if log.status_code >= 400 %}
+                                <div class="alert alert-danger" role="status">
+                                    <span>
+                                        ❌ <strong>Erreur API ({{ log.status_code }}) :</strong>
+                                        {{ log.path }}<br>
+                                        <small class="text-corail-700">{{ log.detail|default('Voir les logs pour plus de détails') }}</small>
+                                    </span>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% for log in logs %}
+                            {% if log.status_code >= 200 and log.status_code < 300 %}
+                                <div class="alert alert-success" role="status">
+                                    <span>✅ <strong>Requête API réussie ({{ log.status_code }}) :</strong>
+                                        {{ log.method }} {{ log.path }}
+                                    </span>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
                     {% endif %}
-                {% endfor %}
-            {% endif %}
-        </div>
-    {% endif %}
-    
-    <div class="test-container">
-        
+                </div>
+            </section>
+        {% endif %}
+
         {# Affichage des logs YouTrust #}
         {% if logs is defined and logs|length > 0 %}
-            <div class="test-card">
+            <section class="test-card">
                 <h2>📝 Logs des requêtes API YouTrust</h2>
-                <div class="result-box" style="white-space: normal; font-size: 13px;">
+                <div class="result-box whitespace-normal text-[13px] leading-relaxed">
                     {% for log in logs %}
-                        <div style="margin-bottom: 15px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 4px;">
-                            <strong>[{{ log.timestamp }}]</strong> 
-                            <span style="color: #3498db;">{{ log.method }}</span> 
-                            {{ log.path }}
-                            <br>
-                            <span style="color: {% if log.status_code >= 200 and log.status_code < 300 %}#27ae60{% else %}#e74c3c{% endif %};">
-                                Status: {{ log.status_code }}
-                            </span>
+                        <div class="mb-3 rounded-xl bg-white/70 p-3 ring-1 ring-sable-200">
+                            <p class="text-sm">
+                                <strong>[{{ log.timestamp }}]</strong>
+                                <span class="font-semibold text-lagon-700">{{ log.method }}</span>
+                                {{ log.path }}
+                                <br>
+                                <span class="{% if log.status_code >= 200 and log.status_code < 300 %}text-palm-600{% else %}text-corail-600{% endif %}">
+                                    Status : {{ log.status_code }}
+                                </span>
+                            </p>
                             {% if log.data|length > 0 %}
-                                <div style="margin-top: 5px; font-size: 12px; color: #ccc;">
-                                    Data: {{ log.data|json_encode|raw }}
-                                </div>
+                                <p class="mt-1 text-xs text-sable-600">
+                                    Data : {{ log.data|json_encode|raw }}
+                                </p>
                             {% endif %}
                         </div>
                     {% endfor %}
                 </div>
-            </div>
+            </section>
         {% endif %}
-        
+
         {% block test_content %}{% endblock %}
     </div>
 {% endblock %}

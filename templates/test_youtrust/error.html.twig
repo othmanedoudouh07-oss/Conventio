@@ -4,25 +4,27 @@
 {% block title %}{{ title }}{% endblock %}
 
 {% block test_content %}
-    <h1>❌ {{ title }}</h1>
-    
+    <h1 class="font-display heading-underline mb-8 text-3xl font-bold text-palm-950">
+        ❌ {{ title }}
+    </h1>
+
     <div class="test-card">
         <h2>Erreur rencontrée</h2>
-        
-        <div class="alert alert-error">
-            <strong>Message d'erreur:</strong> {{ error }}
+
+        <div class="alert alert-danger" role="alert">
+            <span><strong>Message d'erreur :</strong> {{ error }}</span>
         </div>
 
         {% if signature_request_id is defined %}
-            <p><strong>ID Signature Request:</strong> {{ signature_request_id }}</p>
+            <p class="mt-4 text-sm"><strong>ID Signature Request :</strong> <code class="id-badge">{{ signature_request_id }}</code></p>
         {% endif %}
-        
+
         {% if document_id is defined %}
-            <p><strong>ID Document:</strong> {{ document_id }}</p>
+            <p class="mt-4 text-sm"><strong>ID Document :</strong> <code class="id-badge">{{ document_id }}</code></p>
         {% endif %}
-        
+
         {% if signer_id is defined %}
-            <p><strong>ID Signataire:</strong> {{ signer_id }}</p>
+            <p class="mt-4 text-sm"><strong>ID Signataire :</strong> <code class="id-badge">{{ signer_id }}</code></p>
         {% endif %}
     </div>
 
@@ -33,8 +35,8 @@
         </div>
     {% endif %}
 
-    <div style="margin-top: 20px;">
-        <a href="{{ path('test_yroutrust_workflow') }}" class="btn btn-success">Réessayer</a>
-        <a href="{{ path('test_yroutrust_index') }}" class="btn btn-warning">← Retour au menu</a>
+    <div class="mt-6 flex flex-wrap gap-3">
+        <a href="{{ path('test_yroutrust_workflow') }}" class="btn btn-lagon">Réessayer</a>
+        <a href="{{ path('test_yroutrust_index') }}" class="btn btn-soleil">← Retour au menu</a>
     </div>
 {% endblock %}

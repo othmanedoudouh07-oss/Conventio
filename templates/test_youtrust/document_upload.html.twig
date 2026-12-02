@@ -4,55 +4,68 @@
 {% block title %}Upload Document{% endblock %}
 
 {% block test_content %}
-    <h1>📄 Upload Document</h1>
-    
-    <p>Signature Request ID: <span class="id-badge">{{ signature_request_id }}</span></p>
+    <h1 class="font-display heading-underline mb-4 text-3xl font-bold text-palm-950">
+        📄 Upload Document
+    </h1>
+
+    <p class="mb-6 text-sm">
+        Signature Request ID : <code class="id-badge">{{ signature_request_id }}</code>
+    </p>
 
     <div class="test-card">
         <h2>Upload d'un Document</h2>
-        
-        <form method="post" enctype="multipart/form-data">
+
+        <form method="post" enctype="multipart/form-data" class="space-y-4">
             <input type="hidden" name="_token" value="{{ csrf_token("youtrust_form") }}">
             <div class="form-group">
-                <label for="document">Sélectionnez un fichier PDF:</label>
-                <input type="file" id="document" name="document" accept=".pdf" required>
-                <small>Seuls les fichiers PDF sont acceptés</small>
+                <label class="form-label" for="document">Sélectionnez un fichier PDF :</label>
+                <input type="file" id="document" name="document" accept=".pdf" required
+                       class="block w-full cursor-pointer rounded-xl border-0 bg-white px-3.5 py-2.5 text-sm text-palm-950
+                              ring-1 ring-sable-300 shadow-xs transition
+                              file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-palm-600 file:px-3 file:py-1.5
+                              file:text-sm file:font-semibold file:text-white hover:file:bg-palm-700
+                              focus:outline-none focus:ring-2 focus:ring-lagon-500">
+                <small class="form-text">Seuls les fichiers PDF sont acceptés</small>
             </div>
-            
+
             <div class="form-group">
-                <label for="nature">Nature du document:</label>
-                <select id="nature" name="nature">
+                <label class="form-label" for="nature">Nature du document :</label>
+                <select id="nature" name="nature" class="form-control">
                     <option value="signable_document" selected>Document signable</option>
                     <option value="attachment">Pièce jointe</option>
                 </select>
             </div>
-            
+
             <div class="form-group">
-                <label>
-                    <input type="checkbox" name="parse_anchors" checked> 
+                <label class="flex items-center gap-2.5 text-sm font-medium text-palm-900">
+                    <input type="checkbox" name="parse_anchors" checked class="form-check-input">
                     Parser les anchors (positions de signature)
                 </label>
-                <small>Activez cette option si votre PDF contient des balises de position pour les signatures</small>
+                <small class="form-text">Activez cette option si votre PDF contient des balises de position pour les signatures</small>
             </div>
 
-            <button type="submit" class="btn btn-primary">📤 Uploader le Document</button>
-            <a href="{{ path('test_yroutrust_sr_info', {'id': signature_request_id}) }}" 
-               class="btn btn-warning">← Retour</a>
+            <div class="flex flex-wrap gap-3">
+                <button type="submit" class="btn btn-primary">📤 Uploader le Document</button>
+                <a href="{{ path('test_yroutrust_sr_info', {'id': signature_request_id}) }}"
+                   class="btn btn-soleil">← Retour</a>
+            </div>
         </form>
     </div>
 
     <div class="test-card">
         <h2>ℹ️ Informations</h2>
-        <p>Ce formulaire permet d'uploader un document PDF à la Signature Request sélectionnée.</p>
-        <p>Une fois le document uploadé, vous pourrez ajouter des signataires et activer la Signature Request.</p>
-        <p><strong>Note:</strong> Le fichier est temporairement stocké sur le serveur avant d'être envoyé à l'API YouTrust.</p>
+        <p class="mb-2 text-sm leading-relaxed">Ce formulaire permet d'uploader un document PDF à la Signature Request sélectionnée.</p>
+        <p class="mb-2 text-sm leading-relaxed">Une fois le document uploadé, vous pourrez ajouter des signataires et activer la Signature Request.</p>
+        <p class="text-sm leading-relaxed"><strong>Note :</strong> Le fichier est temporairement stocké sur le serveur avant d'être envoyé à l'API YouTrust.</p>
     </div>
 
     <div class="test-card">
         <h2>Actions rapides</h2>
-        <a href="{{ path('test_yroutrust_docs_list', {'id': signature_request_id}) }}" 
-           class="btn btn-info">📋 Voir la liste des documents</a>
-        <a href="{{ path('test_yroutrust_signer_add', {'id': signature_request_id}) }}" 
-           class="btn btn-success">👤 Ajouter un signataire</a>
+        <div class="flex flex-wrap gap-3">
+            <a href="{{ path('test_yroutrust_docs_list', {'id': signature_request_id}) }}"
+               class="btn btn-lagon">📋 Voir la liste des documents</a>
+            <a href="{{ path('test_yroutrust_signer_add', {'id': signature_request_id}) }}"
+               class="btn btn-lagon">👤 Ajouter un signataire</a>
+        </div>
     </div>
 {% endblock %}

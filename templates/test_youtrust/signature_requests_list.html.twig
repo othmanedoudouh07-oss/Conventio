@@ -4,83 +4,81 @@
 {% block title %}Liste des Signature Requests{% endblock %}
 
 {% block test_content %}
-    <h1>📋 Liste des Signature Requests</h1>
-    
+    <h1 class="font-display heading-underline mb-8 text-3xl font-bold text-palm-950">
+        📋 Liste des Signature Requests
+    </h1>
+
     <div class="test-card">
         <h2>Filtrage</h2>
-        
+
         <form method="get" class="form-inline">
-            <div class="form-group">
-                <label for="page">Page:</label>
-                <input type="number" id="page" name="page" value="{{ page }}" min="1" style="width: 80px;">
+            <div class="form-group mb-0">
+                <label class="form-label" for="page">Page :</label>
+                <input type="number" id="page" name="page" class="form-control sm:w-24" value="{{ page }}" min="1">
             </div>
-            
-            <div class="form-group">
-                <label for="per_page">Par page:</label>
-                <select id="per_page" name="per_page">
+
+            <div class="form-group mb-0">
+                <label class="form-label" for="per_page">Par page :</label>
+                <select id="per_page" name="per_page" class="form-control">
                     <option value="5" {% if per_page == 5 %}selected{% endif %}>5</option>
                     <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
                     <option value="20" {% if per_page == 20 %}selected{% endif %}>20</option>
                     <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
                 </select>
             </div>
-            
+
             <button type="submit" class="btn btn-primary">🔍 Filtrer</button>
-            <a href="{{ path('test_yroutrust_index') }}" class="btn btn-warning">← Retour</a>
+            <a href="{{ path('test_yroutrust_index') }}" class="btn btn-soleil">← Retour</a>
         </form>
     </div>
 
     <div class="test-card">
         <h2>Résultats ({{ signature_requests|length }})</h2>
-        
+
         {% if signature_requests is empty %}
-            <p>Aucune Signature Request trouvée.</p>
+            <p class="text-sm text-sable-600">Aucune Signature Request trouvée.</p>
         {% else %}
             {% for sr in signature_requests %}
                 <div class="list-item">
-                    <h3>{{ sr.name|default('Sans nom') }}</h3>
-                    <div>
-                        <strong>ID:</strong> <span class="id-badge">{{ sr.id|default('N/A') }}</span>
-                    </div>
-                    <div>
-                        <strong>External ID:</strong> {{ sr.external_id|default('N/A') }}
-                    </div>
-                    <div>
-                        <strong>Statut:</strong> 
-                        <span style="color: {% if sr.status == 'draft' %}orange{% elseif sr.status == 'ongoing' %}blue{% elseif sr.status == 'completed' %}green{% elseif sr.status == 'cancelled' %}red{% else %}black{% endif %};">
-                            {{ sr.status|default('inconnu') }}
-                        </span>
-                    </div>
-                    <div>
-                        <strong>Créée le:</strong> {{ sr.created_at|default('N/A') }}
-                    </div>
-                    <div>
-                        <strong>Activée le:</strong> {{ sr.activated_at|default('Non activée') }}
-                    </div>
-                    <div>
-                        <strong>Documents:</strong> {{ sr.documents|length }}
-                    </div>
-                    <div>
-                        <strong>Signataires:</strong> {{ sr.signers|length }}
-                    </div>
-                    <div style="margin-top: 10px;">
-                        <a href="{{ path('test_yroutrust_sr_info', {'id': sr.id}) }}" 
-                           class="btn btn-info" style="margin-right: 5px;">Voir</a>
-                        <a href="{{ path('test_yroutrust_docs_list', {'id': sr.id}) }}" 
-                           class="btn btn-primary" style="margin-right: 5px;">Documents</a>
-                        <a href="{{ path('test_yroutrust_signers_list', {'id': sr.id}) }}" 
-                           class="btn btn-primary" style="margin-right: 5px;">Signataires</a>
-                        <a href="{{ path('test_yroutrust_doc_upload', {'id': sr.id}) }}" 
-                           class="btn btn-success" style="margin-right: 5px;">+ Document</a>
-                        <a href="{{ path('test_yroutrust_signer_add', {'id': sr.id}) }}" 
-                           class="btn btn-success" style="margin-right: 5px;">+ Signataire</a>
-                        {% if sr.status != 'completed' %}
-                            <a href="{{ path('test_yroutrust_sr_activate', {'id': sr.id}) }}" 
-                               class="btn btn-warning" style="margin-right: 5px;">Activer</a>
-                        {% endif %}
-                        <a href="{{ path('test_yroutrust_sr_cancel', {'id': sr.id}) }}" 
-                           class="btn btn-danger" 
-                           onclick="return confirm('Êtes-vous sûr de vouloir annuler cette Signature Request?');">Annuler</a>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="font-semibold text-palm-900">{{ sr.name|default('Sans nom') }}</h3>
+                            <code class="id-badge">{{ sr.id|default('N/A') }}</code>
+                        </div>
+                        <dl class="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+                            <div><dt class="inline font-semibold">External ID :</dt> <dd class="inline">{{ sr.external_id|default('N/A') }}</dd></div>
+                            <div>
+                                <dt class="inline font-semibold">Statut :</dt>
+                                <dd class="inline">
+                                    <span class="badge {% if sr.status == 'draft' %}badge-soleil{% elseif sr.status == 'ongoing' %}badge-lagon{% elseif sr.status == 'completed' %}badge-palm{% elseif sr.status == 'cancelled' %}badge-corail{% endif %}">
+                                        {{ sr.status|default('inconnu') }}
+                                    </span>
+                                </dd>
+                            </div>
+                            <div><dt class="inline font-semibold">Créée le :</dt> <dd class="inline">{{ sr.created_at|default('N/A') }}</dd></div>
+                            <div><dt class="inline font-semibold">Activée le :</dt> <dd class="inline">{{ sr.activated_at|default('Non activée') }}</dd></div>
+                            <div><dt class="inline font-semibold">Documents :</dt> <dd class="inline">{{ sr.documents|length }}</dd></div>
+                            <div><dt class="inline font-semibold">Signataires :</dt> <dd class="inline">{{ sr.signers|length }}</dd></div>
+                        </dl>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <a href="{{ path('test_yroutrust_sr_info', {'id': sr.id}) }}"
+                               class="btn btn-lagon btn-sm">Voir</a>
+                            <a href="{{ path('test_yroutrust_docs_list', {'id': sr.id}) }}"
+                               class="btn btn-primary btn-sm">Documents</a>
+                            <a href="{{ path('test_yroutrust_signers_list', {'id': sr.id}) }}"
+                               class="btn btn-primary btn-sm">Signataires</a>
+                            <a href="{{ path('test_yroutrust_doc_upload', {'id': sr.id}) }}"
+                               class="btn btn-lagon btn-sm">+ Document</a>
+                            <a href="{{ path('test_yroutrust_signer_add', {'id': sr.id}) }}"
+                               class="btn btn-lagon btn-sm">+ Signataire</a>
+                            {% if sr.status != 'completed' %}
+                                <a href="{{ path('test_yroutrust_sr_activate', {'id': sr.id}) }}"
+                                   class="btn btn-soleil btn-sm">Activer</a>
+                            {% endif %}
+                            <a href="{{ path('test_yroutrust_sr_cancel', {'id': sr.id}) }}"
+                               class="btn btn-dangereux btn-sm"
+                               onclick="return confirm('Êtes-vous sûr de vouloir annuler cette Signature Request?');">Annuler</a>
+                        </div>
                     </div>
                 </div>
             {% endfor %}
@@ -94,8 +92,8 @@
         {% endif %}
     </div>
 
-    <div style="margin-top: 20px;">
-        <a href="{{ path('test_yroutrust_sr_create') }}" class="btn btn-success">+ Créer une Signature Request</a>
-        <a href="{{ path('test_yroutrust_index') }}" class="btn btn-warning">← Retour au menu</a>
+    <div class="mt-6 flex flex-wrap gap-3">
+        <a href="{{ path('test_yroutrust_sr_create') }}" class="btn btn-lagon">+ Créer une Signature Request</a>
+        <a href="{{ path('test_yroutrust_index') }}" class="btn btn-soleil">← Retour au menu</a>
     </div>
 {% endblock %}

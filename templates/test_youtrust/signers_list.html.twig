@@ -4,50 +4,44 @@
 {% block title %}Liste des Signataires{% endblock %}
 
 {% block test_content %}
-    <h1>👥 Liste des Signataires</h1>
-    
-    <p>Signature Request ID: <span class="id-badge">{{ signature_request_id }}</span></p>
+    <h1 class="font-display heading-underline mb-4 text-3xl font-bold text-palm-950">
+        👥 Liste des Signataires
+    </h1>
+
+    <p class="mb-6 text-sm">
+        Signature Request ID : <code class="id-badge">{{ signature_request_id }}</code>
+    </p>
 
     <div class="test-card">
         <h2>Signataires ({{ signers|length }})</h2>
-        
+
         {% if signers is empty %}
-            <p>Aucun signataire trouvé pour cette Signature Request.</p>
+            <p class="text-sm text-sable-600">Aucun signataire trouvé pour cette Signature Request.</p>
         {% else %}
             {% for signer in signers %}
                 <div class="signer-item">
-                    <h3>{{ signer.info.first_name|default('') }} {{ signer.info.last_name|default('') }}</h3>
-                    <div>
-                        <strong>ID:</strong> <span class="id-badge">{{ signer.id|default('N/A') }}</span>
-                    </div>
-                    <div>
-                        <strong>Email:</strong> {{ signer.info.email|default('N/A') }}
-                    </div>
-                    <div>
-                        <strong>Téléphone:</strong> {{ signer.info.phone_number|default('N/A') }}
-                    </div>
-                    <div>
-                        <strong>Locale:</strong> {{ signer.info.locale|default('N/A') }}
-                    </div>
-                    <div>
-                        <strong>Niveau de signature:</strong> {{ signer.signature_level|default('N/A') }}
-                    </div>
-                    <div>
-                        <strong>Mode de livraison:</strong> {{ signer.delivery_mode|default('N/A') }}
-                    </div>
-                    <div>
-                        <strong>Authentification:</strong> {{ signer.signature_authentication_mode|default('N/A') }}
-                    </div>
-                    <div>
-                        <strong>Statut:</strong> {{ signer.status|default('N/A') }}
-                    </div>
-                    <div style="margin-top: 10px;">
-                        <a href="#" class="btn btn-info" style="margin-right: 5px;">Voir</a>
-                        <a href="{{ path('test_yroutrust_signer_delete', {
-                            'srId': signature_request_id,
-                            'signerId': signer.id
-                        }) }}" class="btn btn-danger" 
-                           onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce signataire?');">Supprimer</a>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="font-semibold text-palm-900">{{ signer.info.first_name|default('') }} {{ signer.info.last_name|default('') }}</h3>
+                            <code class="id-badge">{{ signer.id|default('N/A') }}</code>
+                        </div>
+                        <dl class="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+                            <div><dt class="inline font-semibold">Email :</dt> <dd class="inline">{{ signer.info.email|default('N/A') }}</dd></div>
+                            <div><dt class="inline font-semibold">Téléphone :</dt> <dd class="inline">{{ signer.info.phone_number|default('N/A') }}</dd></div>
+                            <div><dt class="inline font-semibold">Locale :</dt> <dd class="inline">{{ signer.info.locale|default('N/A') }}</dd></div>
+                            <div><dt class="inline font-semibold">Niveau de signature :</dt> <dd class="inline">{{ signer.signature_level|default('N/A') }}</dd></div>
+                            <div><dt class="inline font-semibold">Mode de livraison :</dt> <dd class="inline">{{ signer.delivery_mode|default('N/A') }}</dd></div>
+                            <div><dt class="inline font-semibold">Authentification :</dt> <dd class="inline">{{ signer.signature_authentication_mode|default('N/A') }}</dd></div>
+                            <div><dt class="inline font-semibold">Statut :</dt> <dd class="inline"><span class="badge badge-palm">{{ signer.status|default('N/A') }}</span></dd></div>
+                        </dl>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <a href="#" class="btn btn-lagon btn-sm">Voir</a>
+                            <a href="{{ path('test_yroutrust_signer_delete', {
+                                'srId': signature_request_id,
+                                'signerId': signer.id
+                            }) }}" class="btn btn-dangereux btn-sm"
+                               onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce signataire?');">Supprimer</a>
+                        </div>
                     </div>
                 </div>
             {% endfor %}
@@ -61,12 +55,12 @@
         {% endif %}
     </div>
 
-    <div style="margin-top: 20px;">
-        <a href="{{ path('test_yroutrust_signer_add', {'id': signature_request_id}) }}" 
-           class="btn btn-success">+ Ajouter un Signataire</a>
-        <a href="{{ path('test_yroutrust_sr_activate', {'id': signature_request_id}) }}" 
+    <div class="mt-6 flex flex-wrap gap-3">
+        <a href="{{ path('test_yroutrust_signer_add', {'id': signature_request_id}) }}"
+           class="btn btn-lagon">+ Ajouter un Signataire</a>
+        <a href="{{ path('test_yroutrust_sr_activate', {'id': signature_request_id}) }}"
            class="btn btn-primary">⚡ Activer la Signature Request</a>
-        <a href="{{ path('test_yroutrust_sr_info', {'id': signature_request_id}) }}" 
-           class="btn btn-info">← Retour aux détails</a>
+        <a href="{{ path('test_yroutrust_sr_info', {'id': signature_request_id}) }}"
+           class="btn btn-lagon">← Retour aux détails</a>
     </div>
 {% endblock %}

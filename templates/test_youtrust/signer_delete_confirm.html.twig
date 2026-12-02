@@ -4,25 +4,33 @@
 {% block title %}Supprimer Signataire{% endblock %}
 
 {% block test_content %}
-    <h1>🗑️ Supprimer un Signataire</h1>
-    
+    <h1 class="font-display heading-underline mb-8 text-3xl font-bold text-palm-950">
+        🗑️ Supprimer un Signataire
+    </h1>
+
     <div class="test-card">
         <h2>Confirmation de suppression</h2>
-        
-        <p>Vous êtes sur le point de supprimer le signataire avec l'ID: <span class="id-badge">{{ signer_id }}</span></p>
-        <p>De la Signature Request: <span class="id-badge">{{ signature_request_id }}</span></p>
-        
-        <p><strong>⚠️ Attention:</strong> Cette action est irréversible.</p>
-        <p>Si vous supprimez ce signataire, il ne pourra plus signer ce document.</p>
-        
-        <form method="post">
+
+        <p class="mb-2 text-sm leading-relaxed">
+            Vous êtes sur le point de supprimer le signataire avec l'ID : <code class="id-badge">{{ signer_id }}</code>
+        </p>
+        <p class="mb-4 text-sm leading-relaxed">
+            De la Signature Request : <code class="id-badge">{{ signature_request_id }}</code>
+        </p>
+
+        <div class="alert alert-warning mb-2">
+            <span><strong>⚠️ Attention :</strong> Cette action est irréversible.</span>
+        </div>
+        <p class="mb-6 text-sm leading-relaxed">Si vous supprimez ce signataire, il ne pourra plus signer ce document.</p>
+
+        <form method="post" class="flex flex-wrap gap-3">
             <input type="hidden" name="_token" value="{{ csrf_token("youtrust_form") }}">
-            <button type="submit" class="btn btn-danger" 
+            <button type="submit" class="btn btn-dangereux"
                     onclick="return confirm('Êtes-vous ABSOLUMENT sûr de vouloir supprimer ce signataire? Cette action ne peut pas être annulée.');">
                 ✅ Oui, supprimer ce signataire
             </button>
-            <a href="{{ path('test_yroutrust_signers_list', {'id': signature_request_id}) }}" 
-               class="btn btn-warning">← Annuler</a>
+            <a href="{{ path('test_yroutrust_signers_list', {'id': signature_request_id}) }}"
+               class="btn btn-soleil">← Annuler</a>
         </form>
     </div>
 {% endblock %}

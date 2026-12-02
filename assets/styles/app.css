@@ -1,48 +1,344 @@
 @import "tailwindcss";
 
-body {
-    background-color: #f1f5f9;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
+/*
+ * Design system "Comores" de Conventio — inspiré du drapeau et des paysages de
+ * l'archipel : lagon (bleu), palmiers (vert), soleil (jaune), corail (rouge),
+ * plages (sable), forêt primaire (nuit). Croissant de lune pour les motifs.
+ */
+@theme {
+    /* Plage — neutres chauds */
+    --color-sable-50: #FBF8F0;
+    --color-sable-100: #F5EFDF;
+    --color-sable-200: #EAE0C4;
+    --color-sable-300: #DACB9F;
+    --color-sable-400: #C3AC7C;
+    --color-sable-500: #A98E5C;
+    --color-sable-600: #8C7146;
+
+    /* Volcan & palmiers — vert Karthala */
+    --color-palm-50: #EFF7F1;
+    --color-palm-100: #DAEEDF;
+    --color-palm-200: #B5DCC2;
+    --color-palm-300: #87C69E;
+    --color-palm-400: #56A977;
+    --color-palm-500: #358C5A;
+    --color-palm-600: #257048;
+    --color-palm-700: #1D5A3B;
+    --color-palm-800: #194832;
+    --color-palm-900: #163B2B;
+    --color-palm-950: #0B2118;
+
+    /* Lagon — bleu profond */
+    --color-lagon-50: #EEF6FD;
+    --color-lagon-100: #D8ECFA;
+    --color-lagon-200: #AED5F2;
+    --color-lagon-300: #7AB8E7;
+    --color-lagon-400: #4997D7;
+    --color-lagon-500: #2B7CC0;
+    --color-lagon-600: #1F63A2;
+    --color-lagon-700: #1B5284;
+    --color-lagon-800: #1A456D;
+    --color-lagon-900: #183B59;
+    --color-lagon-950: #0D2134;
+
+    /* Soleil — jaune Ngazidja */
+    --color-soleil-100: #FFF6D8;
+    --color-soleil-200: #FFEBA8;
+    --color-soleil-300: #FFDD6E;
+    --color-soleil-400: #FFCE3D;
+    --color-soleil-500: #F5B700;
+    --color-soleil-600: #D09700;
+    --color-soleil-700: #A17400;
+
+    /* Corail — rouge du drapeau */
+    --color-corail-400: #E14949;
+    --color-corail-500: #D62828;
+    --color-corail-600: #B51E1E;
+    --color-corail-700: #941818;
+
+    /* Encre — nuit sur la forêt primaire */
+    --color-nuit: #0E1F17;
+
+    --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --font-display: "Georgia", "Times New Roman", serif;
+
+    --radius-card: 1rem;
+
+    --shadow-soft: 0 1px 2px rgb(14 31 23 / 0.05), 0 8px 24px -8px rgb(14 31 23 / 0.12);
+    --shadow-lift: 0 2px 4px rgb(14 31 23 / 0.06), 0 16px 40px -12px rgb(14 31 23 / 0.22);
 }
 
-main {
-    flex: 1 0 auto;
+@layer base {
+    body {
+        @apply bg-sable-50 text-palm-950 antialiased flex flex-col min-h-screen;
+        background-image:
+            radial-gradient(circle at 12% -10%, rgb(75 151 216 / 0.10), transparent 42%),
+            radial-gradient(circle at 88% -6%, rgb(255 206 61 / 0.14), transparent 38%),
+            radial-gradient(circle at 50% 110%, rgb(37 112 72 / 0.08), transparent 55%);
+    }
+
+    main {
+        @apply flex-1;
+    }
+
+    ::selection {
+        @apply bg-soleil-300 text-palm-950;
+    }
 }
 
-.brand-accent {
-    color: #a78bfa;
+@layer components {
+    /* Structure */
+    .container-archipel {
+        @apply w-full max-w-6xl mx-auto px-4 sm:px-6;
+    }
+
+    .card {
+        @apply bg-white rounded-card ring-1 ring-sable-200 shadow-soft;
+    }
+
+    .card-header {
+        @apply px-5 py-4 border-b border-sable-200 font-semibold text-palm-900 bg-palm-50/60 rounded-t-card;
+    }
+
+    .card-body {
+        @apply p-5;
+    }
+
+    /* Ruban aux couleurs du drapeau des Comores */
+    .flag-stripe {
+        background: linear-gradient(
+            to right,
+            var(--color-soleil-500) 0 25%,
+            #ffffff 25% 50%,
+            var(--color-corail-500) 50% 75%,
+            var(--color-lagon-600) 75% 100%
+        );
+    }
+
+    /* Boutons — styles de base partagés puis variantes couleur */
+    .btn, .btn-primary, .btn-outil, .btn-dangereux, .btn-soleil, .btn-lagon,
+    .btn-success, .btn-info, .btn-warning, .btn-secondary, .btn-danger {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold
+               transition-all duration-150 cursor-pointer select-none
+               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2
+               active:translate-y-px disabled:opacity-50 disabled:pointer-events-none;
+    }
+
+    .btn-primary, .btn-success {
+        @apply bg-palm-600 text-white shadow-sm hover:bg-palm-700 hover:shadow-md
+               focus-visible:ring-palm-600;
+    }
+
+    .btn-outil, .btn-secondary {
+        @apply bg-white text-palm-800 ring-1 ring-sable-300 hover:bg-sable-100 hover:ring-sable-400
+               focus-visible:ring-palm-600;
+    }
+
+    .btn-dangereux, .btn-danger {
+        @apply bg-corail-500 text-white hover:bg-corail-600 focus-visible:ring-corail-500;
+    }
+
+    .btn-soleil, .btn-warning {
+        @apply bg-soleil-500 text-palm-950 hover:bg-soleil-400 focus-visible:ring-soleil-600;
+    }
+
+    .btn-lagon, .btn-info {
+        @apply bg-lagon-600 text-white hover:bg-lagon-700 focus-visible:ring-lagon-600;
+    }
+
+    .btn-md { @apply px-4 py-2 text-sm; }
+    .btn-lg { @apply px-5 py-2.5 text-base; }
+    .btn-sm, .btn-small { @apply px-3 py-1.5 text-xs rounded-lg; }
+
+    /* Formulaires */
+    .form-label, .form-group label {
+        @apply block text-sm font-semibold text-palm-900 mb-1.5;
+    }
+
+    .form-control,
+    .form-group input[type="text"],
+    .form-group input[type="email"],
+    .form-group input[type="number"],
+    .form-group input[type="password"],
+    .form-group select,
+    .form-group textarea {
+        @apply w-full rounded-xl border-0 bg-white px-3.5 py-2.5 text-sm text-palm-950
+               ring-1 ring-sable-300 placeholder:text-sable-400 shadow-xs
+               transition focus:outline-none focus:ring-2 focus:ring-lagon-500 focus:shadow-sm
+               disabled:bg-sable-100 disabled:text-sable-500;
+    }
+
+    .form-group textarea {
+        @apply font-mono min-h-24;
+    }
+
+    .form-text {
+        @apply mt-1 text-xs text-sable-600;
+    }
+
+    .form-check-input {
+        @apply size-4 rounded border-sable-400 text-palm-600 focus:ring-lagon-500 cursor-pointer accent-palm-600;
+    }
+
+    .form-error {
+        @apply mt-1 text-xs font-medium text-corail-600;
+    }
+
+    ul.errors li {
+        @apply mt-1 text-xs font-medium text-corail-600;
+    }
+
+    /* Alertes / flash — base puis variantes */
+    .alert, .alert-success, .alert-danger, .alert-error, .alert-info, .alert-warning {
+        @apply flex items-start gap-3 rounded-xl px-4 py-3 text-sm font-medium ring-1;
+    }
+
+    .alert-success {
+        @apply bg-palm-50 text-palm-800 ring-palm-200;
+    }
+
+    .alert-danger, .alert-error {
+        @apply bg-corail-500/10 text-corail-700 ring-corail-500/30;
+    }
+
+    .alert-info {
+        @apply bg-lagon-50 text-lagon-900 ring-lagon-200;
+    }
+
+    .alert-warning {
+        @apply bg-soleil-100 text-palm-950 ring-soleil-400;
+    }
+
+    /* Badges — base puis variantes */
+    .badge, .badge-lagon, .badge-palm, .badge-soleil, .badge-corail, .id-badge {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+    }
+
+    .badge-lagon { @apply bg-lagon-100 text-lagon-900; }
+    .badge-palm { @apply bg-palm-100 text-palm-800; }
+    .badge-soleil { @apply bg-soleil-200 text-palm-950; }
+    .badge-corail { @apply bg-corail-500/10 text-corail-700; }
+    .id-badge { @apply font-mono tracking-wide; }
+
+    /* Navigation */
+    .nav-link {
+        @apply inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-sable-200
+               hover:text-white hover:bg-white/10 transition-colors;
+    }
+
+    .nav-link.active {
+        @apply text-white bg-white/15;
+    }
+
+    /* Tables */
+    .table {
+        @apply w-full text-sm text-left;
+    }
+
+    .table thead th {
+        @apply px-4 py-3 text-xs font-semibold uppercase tracking-wide text-sable-600 bg-sable-100/70;
+    }
+
+    .table tbody td {
+        @apply px-4 py-3 border-t border-sable-200 text-palm-950;
+    }
+
+    .table tbody tr:hover {
+        @apply bg-lagon-50/60;
+    }
+
+    /* Blocs de code (page démo, API) */
+    .code-block {
+        @apply bg-nuit text-sable-100 rounded-xl p-4 text-xs leading-relaxed overflow-x-auto my-3;
+    }
+
+    .code-block .comment { @apply text-palm-300/60; }
+    .code-block .keyword { @apply text-soleil-400; }
+    .code-block .string { @apply text-lagon-300; }
+
+    /* Passerelle pour le module YouTrust (-retirées progressivement) */
+    .form-group {
+        @apply mb-4;
+    }
+
+    .form-inline {
+        @apply flex flex-wrap items-end gap-3;
+    }
+
+    .test-card {
+        @apply bg-white rounded-card ring-1 ring-sable-200 shadow-soft p-6 mb-6;
+    }
+
+    .test-card h2 {
+        @apply font-display text-xl font-bold text-palm-900 mb-5;
+        padding-bottom: 0.6rem;
+    }
+
+    .test-card h2::after {
+        content: "";
+        display: block;
+        margin-top: 0.6rem;
+        width: 4.5rem;
+        height: 0.3rem;
+        border-radius: 999px;
+        background: linear-gradient(
+            to right,
+            var(--color-soleil-500) 0 25%,
+            #ffffff 25% 50%,
+            var(--color-corail-500) 50% 75%,
+            var(--color-lagon-600) 75% 100%
+        );
+    }
+
+    .result-box {
+        @apply bg-sable-100 rounded-xl p-4 text-sm ring-1 ring-sable-200 overflow-x-auto font-mono;
+    }
+
+    .signer-item,
+    .document-item,
+    .list-item {
+        @apply flex items-center justify-between gap-3 py-3 px-4 bg-white rounded-xl ring-1 ring-sable-200;
+    }
+
+    .signer-item + .signer-item,
+    .document-item + .document-item,
+    .list-item + .list-item {
+        @apply mt-2;
+    }
+
+    .test-container {
+        @apply max-w-5xl mx-auto;
+    }
+
+    .nav-test {
+        @apply flex flex-wrap gap-2 mb-6;
+    }
+
+    .nav-test a {
+        @apply inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-semibold bg-white text-palm-800
+               ring-1 ring-sable-300 hover:bg-sable-100 hover:ring-sable-400 transition-colors;
+    }
 }
 
-.card {
-    border: none;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+/* Titres décorés */
+.heading-underline {
+    position: relative;
+    padding-bottom: 0.6rem;
 }
 
-.card-header {
-    background-color: #fff;
-    border-bottom: 2px solid #f1f5f9;
-    font-weight: 600;
-}
-
-pre.code-block {
-    background-color: #1e293b;
-    color: #e2e8f0;
-    border-radius: .5rem;
-    padding: 1rem;
-    font-size: .85rem;
-    overflow-x: auto;
-}
-
-pre.code-block .comment {
-    color: #64748b;
-}
-
-pre.code-block .keyword {
-    color: #a78bfa;
-}
-
-pre.code-block .string {
-    color: #86efac;
+.heading-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 4.5rem;
+    height: 0.3rem;
+    border-radius: 999px;
+    background: linear-gradient(
+        to right,
+        var(--color-soleil-500) 0 25%,
+        #ffffff 25% 50%,
+        var(--color-corail-500) 50% 75%,
+        var(--color-lagon-600) 75% 100%
+    );
 }

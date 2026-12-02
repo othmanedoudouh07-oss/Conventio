@@ -1,332 +1,170 @@
-# Template Symfony — Authentification utilisateur
+# A2F — Gestion de contrats avec signature électronique
 
-Ce projet est un template de démarrage pour développer une application web avec **Symfony 7.4 LTS**. Il embarque une gestion des utilisateurs minimale : une entité `User`, un formulaire de connexion, et une commande console pour créer des utilisateurs. C'est une base de travail idéale pour les projets de BTS SIO.
+Application PHP/Symfony de gestion de contrats avec signature électronique, articulée autour de deux axes :
 
----
-
-## Prérequis
-
-- PHP 8.2+
-- [Composer](https://getcomposer.org/)
-- [Symfony CLI](https://symfony.com/download)
-- MariaDB (installé localement)
+- **Gestion de contrats** : entités `User`, `Contrat` et `ContratDates` stockées en base MariaDB.
+- **Signature électronique** : interaction avec l'API YouTrust (ex-YouSign, sandbox `https://api-sandbox.yousign.app`) pour créer des Signature Requests (documents, signataires, activation), via une interface web de test dédiée.
+- **Authentification locale** : inscription, connexion par formulaire, vérification d'email, réinitialisation de mot de passe et double authentification (2FA) par Google Authenticator.
 
 ---
 
-## Installation et démarrage
+## Stack technique
+
+| Composant | Version / détail |
+|---|---|
+| PHP | >= 8.2 |
+| Symfony | 7.4 (framework-bundle, security-bundle, form, validator, mailer, http-client, etc.) |
+| Doctrine ORM | ^3.7 avec doctrine/dbal ^3.10 et migrations (`doctrine/doctrine-migrations-bundle`) |
+| Base de données | MariaDB (DSN `mysql://...serverVersion=10.11.2-MariaDB`) |
+| 2FA | `scheb/2fa-bundle` + `scheb/2fa-google-authenticator` ^8.6 |
+| QR code | `endroid/qr-code-bundle` ^7.0 (affichage du QR Google Authenticator) |
+| Réinitialisation / vérification email | `symfonycasts/reset-password-bundle`, `symfonycasts/verify-email-bundle` |
+| CSS | Tailwind v4 via `symfonycasts/tailwind-bundle` (binaire v4.3.4) |
+| Assets | Symfony Asset Mapper (`symfony/asset-mapper`) — **pas de Node.js ni de bundler JS** |
+| JavaScript | Stimulus (`symfony/stimulus-bundle`) + Turbo (`symfony/ux-turbo`) |
+| Email en dev | Mailpit, configuré via `MAILER_DSN=smtp://localhost:1025` dans `.env.local` |
+| Tests | PHPUnit ^12.5 avec `symfony/test-pack` (browser-kit, css-selector) |
+
+---
+
+## Installation
+
+Prérequis : PHP 8.2+, Composer, [CLI Symfony](https://symfony.com/download), MariaDB local et Mailpit (lancé par exemple avec `mailpit` ou `docker run -p 1025:1025 -p 8025:8025 axllent/mailpit`).
 
 ```bash
-# 1. Cloner le dépôt
-git clone <url-du-depot>
-cd <nom-du-dossier>
-
-# 2. Installer les dépendances PHP
+# 1. Installer les dépendances PHP
 composer install
 
-# 3. Créer votre fichier de configuration local
+# 2. Créer la configuration locale
 cp .env .env.local
-# Éditez .env.local et renseignez vos identifiants MariaDB (voir section ci-dessous)
+# Éditer .env.local :
+#   DATABASE_URL="mysql://utilisateur:motdepasse@127.0.0.1:3306/nom_base?serverVersion=10.11.2-MariaDB&charset=utf8mb4"
+#   MAILER_DSN=smtp://localhost:1025
+#   YOUTRUST_BASE_URL=https://api-sandbox.yousign.app
+#   YOUTRUST_API_KEY=<clé API YouTrust>
 
-# 4. Créer la base de données
+# 3. Créer la base et appliquer les migrations
 symfony console doctrine:database:create
-
-# 5. Appliquer les migrations (crée les tables)
 symfony console doctrine:migrations:migrate
 
-# 6. Créer un premier utilisateur
-symfony console app:add-user prenom.nom@exemple.fr monmotdepasse --role ROLE_ADMIN
+# 4. Construire le CSS Tailwind
+symfony console tailwind:build
 
-# 7. Démarrer le serveur de développement
-symfony server:start -d
+# 5. Démarrer le serveur de développement
+symfony serve -d
 ```
 
-Rendez-vous sur [https://127.0.0.1:8000/login](https://127.0.0.1:8000/login) pour accéder au formulaire de connexion.
+Les tables `contrat`, `contrat_dates`, `user`, `reset_password_request` et `doctrine_migration_versions` sont créées par les migrations du répertoire `migrations/`.
+
+Un premier compte peut être créé par l'inscription web (`/register`) ou en ligne de commande :
+
+```bash
+symfony console app:add-user prenom.nom@exemple.fr monmotdepasse
+# Seul ROLE_USER est attribué par défaut ; --role Admin existe dans la commande
+```
 
 ---
 
-## Configurer la connexion à MariaDB
+## Comptes et authentification
 
-### Bonne pratique : `.env` vs `.env.local`
+- **Entité `src/Entity/User.php`** : `email` (identifiant), `roles`, mot de passe hashé, `googleAuthenticatorSecret` (2FA), indicateur `isVerified`. Relations one-to-many vers `Contrat` et `ContratDates`. Implémente `Scheb\TwoFactorBundle\Model\Google\TwoFactorInterface`.
+- **Inscription** (`/register`, `src/Controller/RegistrationController.php`) : formulaire `src/Form/RegistrationFormType.php`, hashage du mot de passe, envoi d'un email de confirmation via `src/Security/EmailVerifier.php` (route `/verify/email`), connexion automatique après inscription.
+- **Connexion** (`/login`, `src/Controller/SecurityController.php`) : authentificateur `form_login` du firewall `main` avec CSRF activé ; le jeton `csrf_token('authenticate')` est posé dans le champ `input[name="_csrf_token"]` et consommé par le contrôleur Stimulus `assets/controllers/csrf_protection_controller.js` (mécanisme double-submit cookie/token du bundle CSRF de Symfony).
+- **2FA Google Authenticator** :
+  - `/enable2fa` (`src/Controller/Enable2FAController.php`) : génère un secret, le stocke sur l'utilisateur et affiche le QR code (généré par `endroid/qr-code-bundle`) à scanner dans Google Authenticator.
+  - `/2fa` (`src/Controller/Security/TwoFactorAuthController.php`) : page de saisie du code à 6 chiffres après le login (formulaire `templates/2fa/form.html.twig`), accessible uniquement lorsque l'authentification à deux facteurs est en cours (`IS_AUTHENTICATED_2FA_IN_PROGRESS`). La vérification passe par `/2fa_check`, configuré dans `config/packages/security.yaml` (`two_factor:` avec `auth_form_path: 2fa_login`, `check_path: 2fa_login_check`).
+- **Réinitialisation de mot de passe** (`/reset-password`, `/reset-password/check-email`, `/reset-password/reset/{token}`, `src/Controller/ResetPasswordController.php`) : bundle `symfonycasts/reset-password-bundle`, emails envoyés par le Mailer — en dev, ils sont à consulter dans l'interface web de Mailpit (port 8025).
+- **Déconnexion** : `/logout`, interceptée par le firewall.
 
-Symfony charge les variables d'environnement depuis plusieurs fichiers. Voici la règle à retenir :
+Contrôle d'accès (`config/packages/security.yaml`) : tout sous l'accueil exige `ROLE_USER`, sauf `^/login`, `^/logout`, `^/reset-password` et `^/test` (publics au niveau du firewall ; les pages de test YouTrust vérifient en plus l'environnement `dev` dans le contrôleur).
 
-| Fichier | Versionné (git) ? | Usage |
+---
+
+## Fonctionnalités, page par page
+
+Routes vérifiées avec `symfony console debug:router` (routes `_profiler`, `_wdt`, `_preview_error`, `/2fa_check` et `/qr-code/{builder}/{data}` du bundle QR code omises ici).
+
+### Générales
+
+| Route | Contrôleur | Rôle |
 |---|---|---|
-| `.env` | **Oui** | Valeurs par défaut, sans données sensibles |
-| `.env.local` | **Non** (dans `.gitignore`) | Vos identifiants réels, propres à votre poste |
+| `/` (`app_home`) | `src/Controller/HomeController.php` | Page d'accueil (`templates/home/index.html.twig`). |
+| `/demo` (`app_demo`) | `src/Controller/DemoController.php` | Page de démonstration (`templates/demo/index.html.twig`). |
 
-**Le fichier `.env` est commité dans le dépôt git.** Il est donc potentiellement visible par tout le monde si le dépôt est public (GitHub, GitLab...). Il ne doit jamais contenir de mots de passe réels.
+### Signature YouTrust (appels API directs)
 
-**Le fichier `.env.local` n'est jamais commité.** C'est ici que chaque développeur renseigne ses propres identifiants. Symfony lui donne automatiquement la priorité sur `.env`.
-
-> **Risque concret :** des milliers de bases de données sont compromises chaque année parce que des développeurs ont commité leurs identifiants par erreur. Même un dépôt "privé" peut devenir public, être forké, ou être indexé par des outils de scan automatique. Prenez cette habitude dès maintenant.
-
-### Configurer `.env.local`
-
-Après avoir copié `.env` en `.env.local` (étape 3 de l'installation), ouvrez `.env.local` et modifiez la ligne `DATABASE_URL` avec vos identifiants MariaDB :
-
-```dotenv
-DATABASE_URL="mysql://utilisateur:motdepasse@127.0.0.1:3306/nom_de_la_base?serverVersion=10.11.2-MariaDB&charset=utf8mb4"
-```
-
-| Paramètre | Valeur à remplacer | Exemple |
+| Route | Contrôleur | Rôle |
 |---|---|---|
-| `utilisateur` | Votre utilisateur MariaDB | `root` |
-| `motdepasse` | Votre mot de passe | `secret` |
-| `nom_de_la_base` | Nom de la base à créer | `monprojet` |
+| `/signature/test` (`app_security_service_test`, GET) | `src/Controller/Security/ServiceController.php` | Crée une Signature Request minimale nommée `test` via `YouTrustClient` et retourne la réponse API en JSON. |
+| `/signature/full` (`app_security_service_full`, GET) | idem | Crée une Signature Request complète : document `var/test.pdf`, un signataire, puis activation ; réponse JSON. Nécessite que le fichier `var/test.pdf` existe. |
 
-Le fichier `.env` du projet conserve une `DATABASE_URL` avec des valeurs fictives (`!ChangeMe!`). C'est volontaire : il sert de **modèle documenté** pour savoir quelles variables configurer, sans exposer de vraies données.
+### Testeur web du service YouTrust (réservé à l'environnement `dev`)
 
----
+Préfixe `/test/yroutrust/`, `src/Controller/TestYouTrustController.php` :
 
-## Architecture du projet — Concepts clés de Symfony
-
-### Vue d'ensemble
-
-Symfony suit le patron **MVC** (Modèle – Vue – Contrôleur). Voici comment les dossiers du projet y correspondent :
-
-| Dossier / Fichier | Rôle dans MVC |
+| Route | Rôle |
 |---|---|
-| `src/Entity/` | **Modèle** — les classes PHP qui représentent les données |
-| `src/Controller/` | **Contrôleur** — traite les requêtes HTTP et retourne des réponses |
-| `templates/` | **Vue** — les fichiers Twig qui génèrent le HTML |
-| `src/Repository/` | Couche d'accès aux données (requêtes SQL via Doctrine) |
-| `config/` | Configuration des services, de la sécurité, des routes... |
-| `migrations/` | Scripts SQL générés automatiquement par Doctrine |
+| `/test/yroutrust/` | Accueil du testeur : URL de base, token tronqué, logs. |
+| `/test/yroutrust/config` + `/config/update` (POST) | Affichage et modification provisoire de `base_url` et `api_token` dans le service. |
+| `/test/yroutrust/signature-request/create` | Création d'une Signature Request saisie à la main. |
+| `/test/yroutrust/signature-requests/list` | Liste des Signature Requests. |
+| `/test/yroutrust/signature-request/{id}/info` | Informations sur une Signature Request. |
+| `/test/yroutrust/signature-request/{id}/cancel` | Annulation d'une Signature Request. |
+| `/test/yroutrust/signature-request/{id}/document/upload` | Dépôt d'un document PDF. |
+| `/test/yroutrust/signature-request/{id}/documents` | Liste des documents. |
+| `/test/yroutrust/signature-request/{srId}/document/{docId}/delete` | Suppression d'un document. |
+| `/test/yroutrust/signature-request/{id}/signer/add` | Ajout d'un signataire. |
+| `/test/yroutrust/signature-request/{id}/signers` | Liste des signataires. |
+| `/test/yroutrust/signature-request/{srId}/signer/{signerId}/delete` | Suppression d'un signataire. |
+| `/test/yroutrust/signature-request/{id}/activate` | Activation de la Signature Request (email envoyé aux signataires). |
+| `/test/yroutrust/workflow` | Workflow complet en un formulaire : création + document + signataires + activation éventuelle (résultat dans `templates/test_youtrust/workflow_result.html.twig`). |
+
+### Authentification
+
+Routes décrites dans la section précédente : `/register`, `/verify/email`, `/login`, `/logout`, `/enable2fa`, `/2fa`, `/2fa_check`, `/reset-password` et ses variantes.
 
 ---
 
-### Le cycle d'une requête HTTP dans Symfony
-
-Quand un utilisateur accède à une URL, voici ce qui se passe :
+## Architecture
 
 ```
-Navigateur → Requête HTTP
-    → Symfony Router identifie le Contrôleur à appeler
-        → Le Contrôleur traite la logique métier
-            → Il appelle éventuellement un Repository pour lire/écrire en base
-                → Il rend une vue Twig
-                    → Réponse HTTP renvoyée au navigateur
+src/
+├── Command/
+│   ├── AddUserCommand.php                        app:add-user
+│   └── YouTrustCreateSignatureRequestCommand.php app:yroutrust:create-signature-request
+├── Controller/
+│   ├── HomeController.php, DemoController.php, RegistrationController.php,
+│   │   SecurityController.php, Enable2FAController.php, ResetPasswordController.php,
+│   │   TestYouTrustController.php
+│   └── Security/
+│       ├── ServiceController.php       (routes /signature/test, /signature/full)
+│       └── TwoFactorAuthController.php (route /2fa)
+├── Entity/       User, Contrat, ContratDates, IsaacB, ResetPasswordRequest
+├── Form/         RegistrationFormType, ChangePasswordFormType, ResetPasswordRequestFormType
+├── Repository/   un repository par entité Doctrine
+├── Security/     EmailVerifier (vérification d'email à l'inscription)
+├── Service/
+│   ├── YouTrustClient.php      client HTTP bas niveau (HttpClientInterface)
+│   └── YouTrustService.php     service haut niveau + DTO (voir doc/YouTrustService.md)
+└── Kernel.php
 ```
+
+- **`src/Service/YouTrustClient.php`** : appels directs à l'API (création d'une Signature Request, ajout de document en multipart, ajout de signataire, activation), authentification `Bearer` sur la clé API.
+- **`src/Service/YouTrustService.php`** : couche au-dessus du client, avec journalisation (`LoggerInterface`, messages de log exposés au testeur web), configuration modifiable à chaud (setters `base_url` / `api_token`), workflow complet `createCompleteSignatureRequest` (création + document + jusqu'à 3 signataires + activation) et DTOs définis dans le même fichier (`YouTrustSignatureRequestDto`, `YouTrustDocumentDto`, `YouTrustSignerDto`). Documentation dédiée : `doc/YouTrustService.md`.
+- **Injection de configuration** : `config/services.yaml` lie les arguments `string $baseUrl` et `string $apiToken` aux variables d'environnement `YOUTRUST_BASE_URL` et `YOUTRUST_API_KEY`.
+- **Entités** : `Contrat` (`reference`, `status`, `amount` en `DECIMAL(12,2)`, dates de début/fin, lié à un `User`) et `ContratDates` (`eventDate` + `type`, lié à un `User`). L'entité `IsaacB` existe dans `src/Entity/IsaacB.php` (variante d'utilisateur sans 2FA) mais n'a pas de table dans la base actuelle.
+- **Conventions** :
+  - routes et métadonnées en attributs PHP natifs (`#[Route]`, `#[AsCommand]`), pas de YAML de routage ;
+  - Twig + classes utilitaires Tailwind (feuille `assets/styles/app.css` avec `@import "tailwindcss"`, construite par `symfonycasts/tailwind-bundle`) — pas de Node ni de bundler ;
+  - comportements JS en contrôleurs Stimulus dans `assets/controllers/` (dont `csrf_protection_controller.js`), compatibles Turbo ;
+  - tout changement de schéma passe par les migrations (`bin/console make:migration`, puis `doctrine:migrations:migrate`).
 
 ---
 
-### Les Entités et Doctrine ORM (`src/Entity/User.php`)
+## Dépannage
 
-Une **entité** est une classe PHP ordinaire qui représente une table en base de données. Symfony utilise **Doctrine ORM** pour faire le lien entre la classe et la table, sans écrire de SQL à la main.
-
-```php
-#[ORM\Entity(repositoryClass: UserRepository::class)]
-class User implements UserInterface, PasswordAuthenticatedUserInterface
-{
-    #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
-
-    #[ORM\Column(length: 180)]
-    private ?string $email = null;
-    ...
-}
-```
-
-Les **attributs PHP** (les `#[ORM\...]`) sont des annotations qui indiquent à Doctrine comment mapper la classe vers la base de données :
-- `#[ORM\Entity]` → cette classe est une entité (une table)
-- `#[ORM\Column]` → ce champ est une colonne en base
-- `#[ORM\Id]` + `#[ORM\GeneratedValue]` → clé primaire auto-incrémentée
-
-`User` implémente `UserInterface` et `PasswordAuthenticatedUserInterface` : c'est ce qui permet au composant Security de Symfony de l'utiliser comme entité d'authentification.
-
-> **Commande utile :** Pour générer une nouvelle entité, utilisez `symfony console make:entity`.
-
----
-
-### Les Migrations
-
-Les **migrations** sont des fichiers PHP (dans `migrations/`) qui décrivent l'évolution du schéma de la base de données. Elles sont générées automatiquement depuis vos entités.
-
-```bash
-# Générer une migration après avoir modifié une entité
-symfony console doctrine:migrations:diff
-
-# Appliquer les migrations en attente
-symfony console doctrine:migrations:migrate
-```
-
-> Ne modifiez jamais directement la base de données à la main. Passez toujours par les migrations pour garder une trace des changements.
-
----
-
-### Les Contrôleurs et les Routes (`src/Controller/SecurityController.php`)
-
-Un **contrôleur** est une classe PHP dont chaque méthode publique traite une URL. La **route** (l'URL) est définie directement sur la méthode grâce à un attribut PHP.
-
-```php
-class SecurityController extends AbstractController
-{
-    #[Route(path: '/login', name: 'app_login')]
-    public function login(AuthenticationUtils $authenticationUtils): Response
-    {
-        $error = $authenticationUtils->getLastAuthenticationError();
-        $lastUsername = $authenticationUtils->getLastUsername();
-
-        return $this->render('security/login.html.twig', [
-            'last_username' => $lastUsername,
-            'error' => $error,
-        ]);
-    }
-}
-```
-
-Points clés :
-- `#[Route('/login', name: 'app_login')]` → définit l'URL et un **nom de route** (utilisé dans les liens Twig avec `{{ path('app_login') }}`)
-- `$this->render(...)` → rend un template Twig en lui passant des variables
-- Les **services** comme `AuthenticationUtils` sont injectés automatiquement par Symfony (**injection de dépendances**)
-
-> **Commande utile :** Pour créer un nouveau contrôleur, utilisez `symfony console make:controller`.
-
----
-
-### Le Système de Sécurité (`config/packages/security.yaml`)
-
-La sécurité dans Symfony se configure dans `security.yaml`. Ce fichier définit trois choses essentielles :
-
-**1. Le `provider` — où chercher les utilisateurs**
-```yaml
-providers:
-    app_user_provider:
-        entity:
-            class: App\Entity\User
-            property: email  # on identifie l'utilisateur par son email
-```
-
-**2. Le `firewall` — Contient le paramétrage de tout ce qui tourne autour de l'authentification et des autorisations**
-```yaml
-firewalls:
-    main:
-        form_login:
-            login_path: app_login   # route vers le formulaire de connexion
-            check_path: app_login   # route qui vérifie les identifiants
-            enable_csrf: true       # protection contre les attaques CSRF
-        logout:
-            path: app_logout
-```
-
-**3. L'`access_control` — qui peut accéder à quoi**
-```yaml
-access_control:
-    # - { path: ^/admin, roles: ROLE_ADMIN }
-    # - { path: ^/profile, roles: ROLE_USER }
-```
-
-Décommentez ces lignes pour restreindre l'accès à certaines URLs selon le rôle de l'utilisateur.
-
-**Les rôles** : chaque utilisateur possède un tableau de rôles (ex: `ROLE_USER`, `ROLE_ADMIN`). `ROLE_USER` est toujours attribué par défaut (voir `User::getRoles()`). Symfony supporte la hiérarchie de rôles : un `ROLE_ADMIN` peut hériter de `ROLE_USER`.
-
-> Pour protéger une route directement dans un contrôleur : `$this->denyAccessUnlessGranted('ROLE_ADMIN');`
-
----
-
-### Les Templates Twig (`templates/`)
-
-**Twig** est le moteur de templates de Symfony. Il génère du HTML à partir de variables passées par le contrôleur.
-
-Syntaxe de base :
-```twig
-{# Afficher une variable #}
-{{ variable }}
-
-{# Condition #}
-{% if error %}
-    <p>{{ error.messageKey }}</p>
-{% endif %}
-
-{# Boucle #}
-{% for item in items %}
-    <li>{{ item.name }}</li>
-{% endfor %}
-
-{# Générer une URL depuis un nom de route #}
-<a href="{{ path('app_login') }}">Se connecter</a>
-
-{# Héritage de templates : base.html.twig définit la mise en page #}
-{% extends 'base.html.twig' %}
-{% block body %}
-    {# Contenu spécifique à la page #}
-{% endblock %}
-```
-
----
-
-### L'Asset Mapper et les assets front-end (`assets/`)
-
-Symfony intègre l'**Asset Mapper** : un système qui sert les fichiers du dossier `assets/` directement au navigateur, sans étape de compilation. Pas de `npm install`, pas de webpack, pas de Vite.
-
-**Comment ça fonctionne :**
-
-Dans `base.html.twig`, la fonction Twig `{{ importmap('app') }}` génère automatiquement une balise `<script type="importmap">` dans le `<head>`. Cette balise indique au navigateur où trouver chaque module JavaScript, puis charge `assets/app.js` comme point d'entrée.
-
-`assets/app.js` importe ensuite tout ce dont l'application a besoin :
-
-```js
-import './bootstrap.js';             // démarre Stimulus (auto-découverte des contrôleurs)
-import './styles/app.css';           // votre CSS personnalisé
-import 'bootstrap/dist/css/bootstrap.min.css';
-```
-
-Les paquets tiers (Bootstrap, Stimulus…) sont gérés par Composer et stockés dans `assets/vendor/`. Pour en ajouter un :
-
-```bash
-symfony console importmap:require nom-du-paquet
-```
-
-**Les contrôleurs Stimulus** sont des fichiers JavaScript dans `assets/controllers/` nommés `nom_controller.js`. Ils sont auto-découverts et connectés au HTML via des attributs `data-*` :
-
-```html
-<!-- active le contrôleur assets/controllers/counter_controller.js -->
-<div data-controller="counter">
-    <strong data-counter-target="count">0</strong>
-    <button data-action="counter#increment">+</button>
-</div>
-```
-
-Rendez-vous sur `/demo` pour voir un exemple interactif en fonctionnement.
-
----
-
-### Les Commandes Console (`src/Command/AddUserCommand.php`)
-
-Symfony permet de créer des **commandes console** personnalisées. C'est très utile pour des tâches d'administration (créer des données, envoyer des e-mails en masse, etc.).
-
-```bash
-symfony console app:add-user prenom.nom@exemple.fr motdepasse --role ROLE_ADMIN
-```
-
-La commande est déclarée avec l'attribut `#[AsCommand]` et hérite de `Command`. Elle utilise les mêmes services que les contrôleurs (injection de dépendances) : ici `UserPasswordHasherInterface` pour hacher le mot de passe, et `EntityManagerInterface` pour sauvegarder en base.
-
-> **Commande utile :** Pour créer une nouvelle commande, utilisez `symfony console make:command`.
-
----
-
-## Étendre ce template
-
-Voici quelques pistes pour enrichir ce template dans vos projets :
-
-| Besoin | Commande Symfony |
-|---|---|
-| Ajouter une entité | `symfony console make:entity` |
-| Créer un contrôleur | `symfony console make:controller` |
-| Générer un formulaire | `symfony console make:form` |
-| Créer une migration | `symfony console doctrine:migrations:diff` |
-| Créer une commande console | `symfony console make:command` |
-| Lister toutes les routes | `symfony console debug:router` |
-| Lister tous les services | `symfony console debug:container` |
-
----
-
-## Références
-
-- [Documentation officielle Symfony](https://symfony.com/doc/current/index.html)
-- [Doctrine ORM](https://www.doctrine-project.org/projects/orm.html)
-- [Twig](https://twig.symfony.com/)
-- [Symfony Security](https://symfony.com/doc/current/security.html)
+- **CSS Tailwind** : toute modification des classes utilitaires dans les templates ou dans `assets/styles/app.css` nécessite de relancer `symfony console tailwind:build` (ou `tailwind:build --watch` en développement) — sinon les styles restent ceux du dernier build.
+- **Serveur de dev (500 sporadiques)** : quand `symfony serve -d` tourne depuis longtemps, le serveur finit par renvoyer des erreurs 500. Le redémarrer avec `symfony server:restart` résout le problème.
+- **Emails jamais reçus** (reset de mot de passe, confirmation d'inscription) : le Mailer utilise `MAILER_DSN=smtp://localhost:1025` (Mailpit). Sans Mailpit lancé, l'envoi échoue ; les messages sont consultables sur l'interface web de Mailpit (port 8025).
+- **Pages de test inaccessibles** : le préfixe `/test` est public dans le firewall, mais `TestYouTrustController` vérifie que `kernel.environment` vaut `dev` et lève une exception d'accès refusé sinon.
+- **Problèmes applicatifs** : consulter `var/log/dev.log` et le Profiler (`/_profiler`) avant de modifier le code.

@@ -1,74 +1,132 @@
 <!DOCTYPE html>
-<html lang="fr">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Mon Application{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}{% endblock %}
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
-    </head>
-    <body>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Conventio — Conventions de stage{% endblock %}</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23194832%22/><path d=%22M62 22a30 30 0 1 0 0 56 24 24 0 1 1 0 -56z%22 fill=%22%23F5B700%22/><circle cx=%2266%22 cy=%2250%22 r=%226%22 fill=%22%23F5B700%22/></svg>">
+    {% block stylesheets %}{% endblock %}
+    {% block javascripts %}
+        {% block importmap %}{{ importmap('app') }}{% endblock %}
+    {% endblock %}
+</head>
+<body>
 
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
-            <div class="container">
-                <a class="navbar-brand fw-semibold" href="{{ path('app_home') }}">
-                    <span class="brand-accent">Sym</span>App
+{# Ruban du drapeau des Comores, tout en haut de chaque page #}
+<div class="flag-stripe h-1.5 w-full" aria-hidden="true"></div>
+
+{# Croissants décoratifs dans le fond #}
+<div class="pointer-events-none fixed inset-0 overflow-hidden -z-10" aria-hidden="true">
+    <svg class="absolute -top-24 -right-24 size-96 text-soleil-500/10" viewBox="0 0 100 100" fill="currentColor">
+        <path d="M62 22a30 30 0 1 0 0 56 24 24 0 1 1 0 -56z"/>
+    </svg>
+    <svg class="absolute top-1/3 -left-28 size-[28rem] text-palm-600/10 -rotate-12" viewBox="0 0 100 100" fill="currentColor">
+        <path d="M62 22a30 30 0 1 0 0 56 24 24 0 1 1 0 -56z"/>
+    </svg>
+    <svg class="absolute -bottom-32 right-1/4 size-80 text-lagon-600/10 rotate-45" viewBox="0 0 100 100" fill="currentColor">
+        <path d="M62 22a30 30 0 1 0 0 56 24 24 0 1 1 0 -56z"/>
+    </svg>
+</div>
+
+<nav class="bg-palm-900/95 backdrop-blur supports-[backdrop-filter]:bg-palm-900/80 shadow-lift relative z-20">
+    <div class="container-archipel">
+        <div class="flex items-center justify-between h-16 gap-3">
+
+            {# Logo : croissant et étoile #}
+            <a href="{{ path('app_home') }}" class="flex items-center gap-3 group shrink-0" aria-label="Retour à l'accueil">
+                <span class="grid place-items-center size-10 rounded-2xl bg-gradient-to-br from-palm-600 to-palm-800 ring-1 ring-white/15 shadow-md group-hover:scale-105 group-active:scale-95 transition-transform">
+                    <svg class="size-6 text-soleil-400" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+                        <path d="M62 22a30 30 0 1 0 0 56 24 24 0 1 1 0 -56z"/>
+                        <circle cx="67" cy="50" r="7"/>
+                    </svg>
+                </span>
+                <span class="text-lg font-bold tracking-tight text-white">
+                    Con<span class="text-soleil-400">ventio</span>
+                </span>
+            </a>
+
+            {% set currentRoute = app.request.attributes.get('_route') %}
+            <div class="hidden md:flex items-center gap-1">
+                <a class="nav-link {{ currentRoute == 'app_home' ? 'active' }}" href="{{ path('app_home') }}">
+                    Accueil
                 </a>
-                <button class="navbar-toggler" type="button"
-                        data-bs-toggle="collapse" data-bs-target="#navbarMain"
-                        aria-controls="navbarMain" aria-expanded="false" aria-label="Menu">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarMain">
-                    {% set currentRoute = app.request.attributes.get('_route') %}
-                    <ul class="navbar-nav me-auto">
-                        <li class="nav-item">
-                            <a class="nav-link {{ currentRoute == 'app_home' ? 'active' }}"
-                               href="{{ path('app_home') }}">Accueil</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ currentRoute == 'app_demo' ? 'active' }}"
-                               href="{{ path('app_demo') }}">Démo Assets</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ currentRoute starts with 'test_yroutrust' ? 'active' }}"
-                               href="{{ path('test_yroutrust_index') }}">Test YouTrust</a>
-                        </li>
-                    </ul>
-                    <ul class="navbar-nav align-items-center gap-2">
-                        {% if app.user %}
-                            <li class="nav-item">
-                                <span class="nav-link text-secondary small">{{ app.user.userIdentifier }}</span>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ path('app_enable2fa') }}">Configurer 2FA</a>
-                            </li>
+                <a class="nav-link {{ currentRoute == 'app_demo' ? 'active' }}" href="{{ path('app_demo') }}">
+                    Démo Assets
+                </a>
+                <a class="nav-link {{ currentRoute starts with 'test_yroutrust' ? 'active' }}" href="{{ path('test_yroutrust_index') }}">
+                    Signatures
+                </a>
+            </div>
 
-                            <li class="nav-item">
-                                <a class="btn btn-outline-light btn-sm" href="{{ path('app_logout') }}">Déconnexion</a>
-                            </li>
+            <div class="flex items-center gap-2 shrink-0">
+                {% if app.user %}
+                    <div class="hidden sm:flex items-center gap-2 pr-2 border-r border-white/15">
+                        <span class="grid place-items-center size-8 rounded-full bg-gradient-to-br from-soleil-400 to-soleil-600 text-palm-950 text-xs font-bold uppercase shadow-sm">
+                            {{ app.user.userIdentifier|slice(0, 2) }}
+                        </span>
+                        <span class="text-sm text-sable-200">{{ app.user.userIdentifier }}</span>
+                    </div>
+                    <a href="{{ path('app_enable2fa') }}" class="nav-link">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                        2FA
+                    </a>
+                    <a href="{{ path('app_logout') }}" class="btn-sm btn bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20 focus-visible:ring-soleil-400">
+                        Déconnexion
+                    </a>
+                {% else %}
+                    <a href="{{ path('app_register') }}" class="hidden sm:inline-flex nav-link">
+                        Créer un compte
+                    </a>
+                    <a href="{{ path('app_login') }}" class="btn-sm btn bg-soleil-500 text-palm-950 hover:bg-soleil-400 shadow-sm focus-visible:ring-soleil-400">
+                        Connexion
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {# Liseré du drapeau sous la barre de navigation #}
+    <div class="flag-stripe h-0.5 w-full opacity-80" aria-hidden="true"></div>
+</nav>
+
+<main class="py-8 sm:py-12">
+    <div class="container-archipel">
+        {# Messages flash #}
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label == 'error' or label == 'danger' ? 'danger' : label }} mb-4" role="status">
+                    <svg class="size-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        {% if label == 'success' %}
+                            <path d="M20 6 9 17l-5-5"/>
+                        {% elseif label == 'danger' or label == 'error' %}
+                            <circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/>
                         {% else %}
-                            <li class="nav-item">
-                                <a class="btn btn-primary btn-sm" href="{{ path('app_login') }}">Connexion</a>
-                            </li>
+                            <circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/>
                         {% endif %}
-                    </ul>
+                    </svg>
+                    <span>{{ message }}</span>
                 </div>
-            </div>
-        </nav>
+            {% endfor %}
+        {% endfor %}
 
-        <main class="py-4">
-            {% block body %}{% endblock %}
-        </main>
+        {% block body %}{% endblock %}
+    </div>
+</main>
 
-        <footer class="bg-dark text-secondary py-3 mt-auto">
-            <div class="container text-center">
-                <small>Template Symfony 7 — BTS SIO</small>
-            </div>
-        </footer>
+<footer class="mt-auto">
+    <div class="flag-stripe h-1 w-full opacity-90" aria-hidden="true"></div>
+    <div class="bg-palm-950 text-sable-300">
+        <div class="container-archipel py-6 sm:flex sm:items-center sm:justify-between">
+            <p class="text-xs leading-relaxed">
+                <span class="font-semibold text-white">Conventio</span> — conventions de stage
+                <span class="mx-2 text-palm-500" aria-hidden="true">•</span>
+                Ngazidja <span class="text-soleil-400">✦</span> Mwali <span class="text-soleil-400">✦</span> Nzwani <span class="text-soleil-400">✦</span> Maore
+            </p>
+            <p class="text-xs text-palm-400 mt-2 sm:mt-0">Application du lycée — conventions de stage</p>
+        </div>
+    </div>
+</footer>
 
-    </body>
+</body>
 </html>

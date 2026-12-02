@@ -4,41 +4,41 @@
 {% block title %}Liste des Documents{% endblock %}
 
 {% block test_content %}
-    <h1>📄 Liste des Documents</h1>
-    
-    <p>Signature Request ID: <span class="id-badge">{{ signature_request_id }}</span></p>
+    <h1 class="font-display heading-underline mb-4 text-3xl font-bold text-palm-950">
+        📄 Liste des Documents
+    </h1>
+
+    <p class="mb-6 text-sm">
+        Signature Request ID : <code class="id-badge">{{ signature_request_id }}</code>
+    </p>
 
     <div class="test-card">
         <h2>Documents ({{ documents|length }})</h2>
-        
+
         {% if documents is empty %}
-            <p>Aucun document trouvé pour cette Signature Request.</p>
+            <p class="text-sm text-sable-600">Aucun document trouvé pour cette Signature Request.</p>
         {% else %}
             {% for doc in documents %}
                 <div class="document-item">
-                    <h3>{{ doc.name|default('Document sans nom') }}</h3>
-                    <div>
-                        <strong>ID:</strong> <span class="id-badge">{{ doc.id|default('N/A') }}</span>
-                    </div>
-                    <div>
-                        <strong>Nature:</strong> {{ doc.nature|default('inconnu') }}
-                    </div>
-                    <div>
-                        <strong>Parse Anchors:</strong> {{ doc.parse_anchors|default('N/A') ? 'Oui' : 'Non' }}
-                    </div>
-                    <div>
-                        <strong>Position:</strong> {{ doc.position|default('N/A') }}
-                    </div>
-                    <div>
-                        <strong>Pages:</strong> {{ doc.nb_pages|default('N/A') }}
-                    </div>
-                    <div style="margin-top: 10px;">
-                        <a href="#" class="btn btn-info" style="margin-right: 5px;">Voir</a>
-                        <a href="{{ path('test_yroutrust_doc_delete', {
-                            'srId': signature_request_id,
-                            'docId': doc.id
-                        }) }}" class="btn btn-danger" 
-                           onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce document?');">Supprimer</a>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="font-semibold text-palm-900">{{ doc.name|default('Document sans nom') }}</h3>
+                            <code class="id-badge">{{ doc.id|default('N/A') }}</code>
+                        </div>
+                        <dl class="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+                            <div><dt class="inline font-semibold">Nature :</dt> <dd class="inline">{{ doc.nature|default('inconnu') }}</dd></div>
+                            <div><dt class="inline font-semibold">Parse Anchors :</dt> <dd class="inline">{{ doc.parse_anchors|default('N/A') ? 'Oui' : 'Non' }}</dd></div>
+                            <div><dt class="inline font-semibold">Position :</dt> <dd class="inline">{{ doc.position|default('N/A') }}</dd></div>
+                            <div><dt class="inline font-semibold">Pages :</dt> <dd class="inline">{{ doc.nb_pages|default('N/A') }}</dd></div>
+                        </dl>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <a href="#" class="btn btn-lagon btn-sm">Voir</a>
+                            <a href="{{ path('test_yroutrust_doc_delete', {
+                                'srId': signature_request_id,
+                                'docId': doc.id
+                            }) }}" class="btn btn-dangereux btn-sm"
+                               onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce document?');">Supprimer</a>
+                        </div>
                     </div>
                 </div>
             {% endfor %}
@@ -52,10 +52,10 @@
         {% endif %}
     </div>
 
-    <div style="margin-top: 20px;">
-        <a href="{{ path('test_yroutrust_doc_upload', {'id': signature_request_id}) }}" 
-           class="btn btn-success">+ Ajouter un Document</a>
-        <a href="{{ path('test_yroutrust_sr_info', {'id': signature_request_id}) }}" 
-           class="btn btn-info">← Retour aux détails</a>
+    <div class="mt-6 flex flex-wrap gap-3">
+        <a href="{{ path('test_yroutrust_doc_upload', {'id': signature_request_id}) }}"
+           class="btn btn-lagon">+ Ajouter un Document</a>
+        <a href="{{ path('test_yroutrust_sr_info', {'id': signature_request_id}) }}"
+           class="btn btn-lagon">← Retour aux détails</a>
     </div>
 {% endblock %}

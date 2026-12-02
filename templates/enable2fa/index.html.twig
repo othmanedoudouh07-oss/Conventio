@@ -3,28 +3,41 @@
 {% block title %}Activer la double authentification (2FA){% endblock %}
 
 {% block body %}
-    <div class="example-wrapper" style="margin: 2em auto; max-width: 600px; font-family: sans-serif;">
-        <h1>Configuration de Google Authenticator</h1>
+    <div class="max-w-xl mx-auto">
+        <div class="card overflow-hidden">
+            <div class="flag-stripe h-1 w-full" aria-hidden="true"></div>
 
-        <p>Scannez ce QR code avec votre application d'authentification (Google Authenticator, FreeOTP, Authy, etc.) :</p>
+            <div class="card-body p-7 sm:p-8">
+                <h1 class="font-display text-3xl font-bold text-palm-950 heading-underline">
+                    Google Authenticator
+                </h1>
 
-        <div style="margin: 20px 0; text-align: center;">
-            <img src="{{ qrCodeImage }}" alt="QR Code 2FA" style="border: 1px solid #ccc; border-radius: 8px;">
-        </div>
+                <p class="mt-5 text-sm text-sable-600 leading-relaxed">
+                    Scannez ce QR code avec votre application d'authentification
+                    (Google Authenticator, FreeOTP, Authy, etc.).
+                </p>
 
-        <p>Ou entrez ce code secret manuellement dans votre application :</p>
-        <div style="background: #f5f5f5; padding: 15px; margin: 20px 0; font-family: monospace; font-size: 1.2em; text-align: center; border-radius: 4px;">
-            <strong>{{ secret }}</strong>
-        </div>
+                <div class="my-7 flex justify-center">
+                    <span class="rounded-2xl bg-white p-3 shadow-lift ring-1 ring-sable-200">
+                        <img src="{{ qrCodeImage }}" alt="QR Code 2FA" class="w-44 rounded-lg">
+                    </span>
+                </div>
 
-        <div style="margin-top: 30px; padding: 15px; background: #e7f3ff; border-left: 4px solid #2196F3; border-radius: 4px;">
-            <p style="margin: 0; color: #1976D2;">
-                <strong>ⓘ Instructions :</strong><br>
-                1. Ouvrez votre application d'authentification<br>
-                2. Scannez le QR code ou entrez le code secret manuellement<br>
-                3. Un code à 6 chiffres sera généré toutes les 30 secondes<br>
-                4. Vous devrez saisir ce code lors de votre prochaine connexion
-            </p>
+                <p class="text-sm text-sable-600">Ou entrez ce code secret manuellement dans votre application :</p>
+                <div class="mt-2 rounded-xl bg-palm-50 p-4 text-center ring-1 ring-palm-200">
+                    <strong class="font-mono text-lg text-palm-900 break-all">{{ secret }}</strong>
+                </div>
+
+                <div class="mt-7 rounded-xl bg-lagon-50 p-4 ring-1 ring-lagon-200">
+                    <p class="text-sm text-lagon-900 leading-relaxed">
+                        <strong class="font-semibold">ℹ️ Instructions :</strong><br>
+                        <span class="block mt-1">1. Ouvrez votre application d'authentification</span>
+                        <span class="block">2. Scannez le QR code ou entrez le code secret manuellement</span>
+                        <span class="block">3. Un code à 6 chiffres sera généré toutes les 30 secondes</span>
+                        <span class="block">4. Vous devrez saisir ce code lors de votre prochaine connexion</span>
+                    </p>
+                </div>
+            </div>
         </div>
     </div>
 {% endblock %}

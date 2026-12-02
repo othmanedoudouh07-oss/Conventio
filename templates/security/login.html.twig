@@ -1,59 +1,69 @@
-{% extends 'base.html.twig' %}
+{% extends 'security/base_auth.html.twig' %}
 
 {% block title %}Connexion{% endblock %}
 
-{% block body %}
-<div class="container">
-    <div class="row justify-content-center mt-5">
-        <div class="col-sm-8 col-md-5 col-lg-4">
+{% block auth_content %}
+    <div class="card overflow-hidden">
+        <div class="flag-stripe h-1 w-full" aria-hidden="true"></div>
 
-            <div class="card shadow-sm">
-                <div class="card-body p-4">
+        <div class="card-body p-7 sm:p-8">
+            <h1 class="font-display text-3xl font-bold text-palm-950">Bienvenue</h1>
+            <p class="mt-1.5 text-sm text-sable-600">Connectez-vous pour accéder à votre espace de conventions de stage.</p>
 
-                    <h1 class="h4 mb-4 text-center fw-bold">Connexion</h1>
-
-                    {% if error %}
-                        <div class="alert alert-danger py-2 small">
-                            {{ error.messageKey|trans(error.messageData, 'security') }}
-                        </div>
-                    {% endif %}
-
-                    <form method="post">
-                        <div class="mb-3">
-                            <label class="form-label small fw-semibold" for="username">Adresse e-mail</label>
-                            <input type="email"
-                                   value="{{ last_username }}"
-                                   name="_username"
-                                   id="username"
-                                   class="form-control"
-                                   autocomplete="email"
-                                   required
-                                   autofocus>
-                        </div>
-
-                        <div class="mb-4">
-                            <label class="form-label small fw-semibold" for="password">Mot de passe</label>
-                            <input type="password"
-                                   name="_password"
-                                   id="password"
-                                   class="form-control"
-                                   autocomplete="current-password"
-                                   required>
-                        </div>
-
-                        <input type="hidden" name="_csrf_token"
-                               data-controller="csrf-protection"
-                               value="{{ csrf_token('authenticate') }}">
-
-                        <div class="d-grid">
-                            <button class="btn btn-primary" type="submit">Se connecter</button>
-                        </div>
-                    </form>
-
+            {% if error %}
+                <div class="alert alert-danger mt-5" role="alert">
+                    <svg class="size-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/>
+                    </svg>
+                    <span>{{ error.messageKey|trans(error.messageData, 'security') }}</span>
                 </div>
-            </div>
+            {% endif %}
 
+            <form method="post" class="mt-6 space-y-5">
+                <div>
+                    <label class="form-label" for="username">Adresse e-mail</label>
+                    <input type="email"
+                           value="{{ last_username }}"
+                           name="_username"
+                           id="username"
+                           class="form-control"
+                           autocomplete="email"
+                           placeholder="vous@exemple.fr"
+                           required
+                           autofocus>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="form-label mb-0" for="password">Mot de passe</label>
+                        <a href="{{ path('app_forgot_password_request') }}" class="text-xs font-semibold text-lagon-700 hover:text-lagon-600 hover:underline">
+                            Mot de passe oublié ?
+                        </a>
+                    </div>
+                    <input type="password"
+                           name="_password"
+                           id="password"
+                           class="form-control"
+                           autocomplete="current-password"
+                           required>
+                </div>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                <button type="submit" class="btn-primary btn-lg w-full">
+                    Se connecter
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14m-6-6 6 6-6 6"/>
+                    </svg>
+                </button>
+            </form>
+
+            <p class="mt-6 text-center text-sm text-sable-600">
+                Pas encore de compte ?
+                <a href="{{ path('app_register') }}" class="font-semibold text-palm-700 hover:text-palm-600 hover:underline">
+                    Créez le vôtre
+                </a>
+            </p>
         </div>
     </div>
-</div>
 {% endblock %}
