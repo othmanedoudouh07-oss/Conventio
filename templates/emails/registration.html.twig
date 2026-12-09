@@ -1,0 +1,15 @@
+<h1>Bienvenue sur Conventio, {{ user.prenom }} !</h1>
+
+<p>
+    Merci pour votre inscription. Pour activer votre compte, veuillez confirmer
+    votre adresse e-mail en cliquant sur le lien suivant :
+</p>
+
+<p><a href="{{ signedUrl|raw }}">Confirmer mon adresse e-mail</a></p>
+
+<p>
+    Ce lien expirera {{ expiresAtMessageKey|trans(expiresAtMessageData, 'VerifyEmailBundle') }}.
+    Si vous n'êtes pas à l'origine de cette inscription, ignorez cet e-mail.
+</p>
+
+<p>L'équipe Conventio</p>
