@@ -3,8 +3,6 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Scheb\TwoFactorBundle\Model\Google\TwoFactorInterface;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -50,24 +48,6 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column]
     private bool $isVerified = false;
-
-    /**
-     * @var Collection<int, Contrat>
-     */
-    #[ORM\OneToMany(targetEntity: Contrat::class, mappedBy: 'user')]
-    private Collection $contrats;
-
-    /**
-     * @var Collection<int, ContratDates>
-     */
-    #[ORM\OneToMany(targetEntity: ContratDates::class, mappedBy: 'user')]
-    private Collection $contratDates;
-
-    public function __construct()
-    {
-        $this->contrats = new ArrayCollection();
-        $this->contratDates = new ArrayCollection();
-    }
 
     public function getId(): ?int
     {
@@ -186,67 +166,4 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
 
         return $this;
     }
-
-    /**
-     * @return Collection<int, Contrat>
-     */
-    public function getContrats(): Collection
-    {
-        return $this->contrats;
-    }
-
-    public function addContrat(Contrat $contrat): static
-    {
-        if (!$this->contrats->contains($contrat)) {
-            $this->contrats->add($contrat);
-            $contrat->setUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeContrat(Contrat $contrat): static
-    {
-        if ($this->contrats->removeElement($contrat)) {
-            // set the owning side to null (unless already changed)
-            if ($contrat->getUser() === $this) {
-                $contrat->setUser(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, ContratDates>
-     */
-    public function getContratDates(): Collection
-    {
-        return $this->contratDates;
-    }
-
-    public function addContratDate(ContratDates $contratDate): static
-    {
-        if (!$this->contratDates->contains($contratDate)) {
-            $this->contratDates->add($contratDate);
-            $contratDate->setUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeContratDate(ContratDates $contratDate): static
-    {
-        if ($this->contratDates->removeElement($contratDate)) {
-            // set the owning side to null (unless already changed)
-            if ($contratDate->getUser() === $this) {
-                $contratDate->setUser(null);
-            }
-        }
-
-        return $this;
-    }
-
-
-
 }

@@ -3,13 +3,16 @@
 namespace App\Service;
 
 use App\Entity\EmailDomain;
+use App\Entity\Parameters;
 use App\Enum\Audience;
 use App\Repository\EmailDomainRepository;
+use Doctrine\ORM\EntityManagerInterface;
 
 /**
  * Résout le domaine d'email attendu pour chaque audience.
- * Les valeurs par défaut s'appliquent tant que l'administrateur
- * n'a pas configuré la table email_domain (US1).
+ * Ordre de priorité : table email_domain (paramétrage admin US1),
+ * puis table parameters (emailFormatStudent / emailFormatProf),
+ * puis les valeurs par défaut.
  */
 class EmailDomainService
 {
@@ -18,15 +21,28 @@ class EmailDomainService
         Audience::Professor->value => 'ac-grenoble.fr',
     ];
 
-    public function __construct(private readonly EmailDomainRepository $repository)
-    {
+    public function __construct(
+        private readonly EmailDomainRepository $repository,
+        private readonly EntityManagerInterface $entityManager,
+    ) {
     }
 
     public function getDomain(Audience $audience): string
     {
         $configured = $this->repository->findOneByAudience($audience)?->getDomain();
+        if (null !== $configured) {
+            return $configured;
+        }
 
-        return $configured ?? self::DEFAULT_DOMAINS[$audience->value];
+        $parameters = $this->entityManager->getRepository(Parameters::class)->findOneBy([]);
+        $fromParameters = Audience::Student === $audience
+            ? $parameters?->getEmailFormatStudent()
+            : $parameters?->getEmailFormatProf();
+        if (null !== $fromParameters && '' !== $fromParameters) {
+            return $fromParameters;
+        }
+
+        return self::DEFAULT_DOMAINS[$audience->value];
     }
 
     /**

@@ -13,22 +13,53 @@ class ContratDates
     #[ORM\Column]
     private ?int $id = null;
 
+    #[ORM\Column(type: 'date_immutable', nullable: true)]
+    private ?\DateTimeImmutable $startDate = null;
+
+    #[ORM\Column(type: 'date_immutable', nullable: true)]
+    private ?\DateTimeImmutable $endDate = null;
+
     #[ORM\ManyToOne(inversedBy: 'contratDates')]
-    private ?User $user = null;
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Contrat $contrat = null;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getUser(): ?User
+    public function getStartDate(): ?\DateTimeImmutable
     {
-        return $this->user;
+        return $this->startDate;
     }
 
-    public function setUser(?User $user): static
+    public function setStartDate(?\DateTimeImmutable $startDate): static
     {
-        $this->user = $user;
+        $this->startDate = $startDate;
+
+        return $this;
+    }
+
+    public function getEndDate(): ?\DateTimeImmutable
+    {
+        return $this->endDate;
+    }
+
+    public function setEndDate(?\DateTimeImmutable $endDate): static
+    {
+        $this->endDate = $endDate;
+
+        return $this;
+    }
+
+    public function getContrat(): ?Contrat
+    {
+        return $this->contrat;
+    }
+
+    public function setContrat(?Contrat $contrat): static
+    {
+        $this->contrat = $contrat;
 
         return $this;
     }
