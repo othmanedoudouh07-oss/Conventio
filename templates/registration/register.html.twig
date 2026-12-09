@@ -1,0 +1,75 @@
+{% extends 'security/base_auth.html.twig' %}
+
+{% block title %}Créer un compte{% endblock %}
+
+{% block auth_content %}
+    <div class="card overflow-hidden">
+        <div class="flag-stripe h-1 w-full" aria-hidden="true"></div>
+
+        <div class="card-body p-7 sm:p-8">
+            <h1 class="font-display text-3xl font-bold text-palm-950">Créer un compte</h1>
+            <p class="mt-1.5 text-sm text-sable-600">
+                Inscrivez-vous pour accéder à votre espace de conventions de stage.
+            </p>
+
+            <div class="alert alert-info mt-5" role="note">
+                <svg class="size-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/>
+                </svg>
+                <span>
+                    Votre profil (Étudiant ou Professeur) est déterminé automatiquement
+                    par votre adresse e-mail : @{{ emailDomains['student'] }} (Étudiant)
+                    ou @{{ emailDomains['professor'] }} (Professeur).
+                </span>
+            </div>
+
+            {{ form_start(registrationForm, { attr: { class: 'mt-6 space-y-5' } }) }}
+
+            <div>
+                {{ form_label(registrationForm.prenom, null, { label_attr: { class: 'form-label' } }) }}
+                {{ form_widget(registrationForm.prenom, { attr: { class: 'form-control', autocomplete: 'given-name', placeholder: 'Fatima' } }) }}
+                {{ form_errors(registrationForm.prenom, { attr: { class: 'form-error' } }) }}
+            </div>
+
+            <div>
+                {{ form_label(registrationForm.nom, null, { label_attr: { class: 'form-label' } }) }}
+                {{ form_widget(registrationForm.nom, { attr: { class: 'form-control', autocomplete: 'family-name', placeholder: 'Said' } }) }}
+                {{ form_errors(registrationForm.nom, { attr: { class: 'form-error' } }) }}
+            </div>
+
+            <div>
+                {{ form_label(registrationForm.email, null, { label_attr: { class: 'form-label' } }) }}
+                {{ form_widget(registrationForm.email, { attr: { class: 'form-control', autocomplete: 'email', placeholder: 'vous@' ~ emailDomains['student'] } }) }}
+                {{ form_errors(registrationForm.email, { attr: { class: 'form-error' } }) }}
+            </div>
+
+            <div>
+                {{ form_label(registrationForm.plainPassword.first, null, { label_attr: { class: 'form-label' } }) }}
+                {{ form_widget(registrationForm.plainPassword.first, { attr: { class: 'form-control', autocomplete: 'new-password' } }) }}
+                {{ form_errors(registrationForm.plainPassword.first, { attr: { class: 'form-error' } }) }}
+            </div>
+
+            <div>
+                {{ form_label(registrationForm.plainPassword.second, null, { label_attr: { class: 'form-label' } }) }}
+                {{ form_widget(registrationForm.plainPassword.second, { attr: { class: 'form-control', autocomplete: 'new-password' } }) }}
+                {{ form_errors(registrationForm.plainPassword.second, { attr: { class: 'form-error' } }) }}
+            </div>
+
+            <button type="submit" class="btn-primary btn-lg w-full">
+                Créer mon compte
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14m-6-6 6 6-6 6"/>
+                </svg>
+            </button>
+
+            {{ form_end(registrationForm, { render_rest: false }) }}
+
+            <p class="mt-6 text-center text-sm text-sable-600">
+                Vous avez déjà un compte ?
+                <a href="{{ path('app_login') }}" class="font-semibold text-palm-700 hover:text-palm-600 hover:underline">
+                    Connectez-vous
+                </a>
+            </p>
+        </div>
+    </div>
+{% endblock %}
