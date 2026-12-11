@@ -1,0 +1,4 @@
+sensiolabs_gotenberg:
+    http_client: 'gotenberg.client'
+    assets_directory:
+        - '%kernel.project_dir%/gotenberg'

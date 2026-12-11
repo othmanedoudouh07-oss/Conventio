@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Convertir un document en PDF{% endblock %}
+
+{% block body %}
+<main class="flex-1">
+    <div class="max-w-xl mx-auto px-4 py-10">
+        <div class="card overflow-hidden">
+            <div class="flag-stripe h-1 w-full" aria-hidden="true"></div>
+
+            <div class="card-body p-7 sm:p-8">
+                <h1 class="font-display text-3xl font-bold text-palm-950">Convertir un document en PDF</h1>
+                <p class="mt-1.5 text-sm text-sable-600">
+                    Envoyez un document (Word, LibreOffice, tableur…) : la conversion est
+                    réalisée par LibreOffice via Gotenberg.
+                </p>
+
+                {# data-turbo="false" : la réponse est un PDF binaire, pas du HTML.
+                   Turbo Drive ne sait pas l'afficher, la soumission doit être native. #}
+                {{ form_start(form, { attr: { class: 'mt-6 space-y-5', 'data-turbo': 'false' } }) }}
+
+                <div>
+                    {{ form_label(form.document, null, { label_attr: { class: 'form-label' } }) }}
+                    {{ form_widget(form.document, { attr: { class: 'form-control' } }) }}
+                    {{ form_help(form.document) }}
+                    {{ form_errors(form.document, { attr: { class: 'form-error' } }) }}
+                </div>
+
+                {{ form_widget(form.submit, { attr: { class: 'btn-primary btn-lg w-full' } }) }}
+
+                {# render_rest est désactivé (le bouton est rendu à la main) :
+                   le champ CSRF doit donc être rendu explicitement. #}
+                {{ form_widget(form._token) }}
+                {{ form_errors(form, { attr: { class: 'form-error' } }) }}
+                {{ form_end(form, { render_rest: false }) }}
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}
