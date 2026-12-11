@@ -62,6 +62,10 @@
                 </svg>
             </button>
 
+            {# render_rest est désactivé (le bouton est rendu à la main) :
+               le champ CSRF doit donc être rendu explicitement. #}
+            {{ form_widget(registrationForm._token) }}
+            {{ form_errors(registrationForm, { attr: { class: 'form-error' } }) }}
             {{ form_end(registrationForm, { render_rest: false }) }}
 
             <p class="mt-6 text-center text-sm text-sable-600">

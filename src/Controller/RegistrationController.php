@@ -71,6 +71,7 @@ class RegistrationController extends AbstractController
                         ->to($user->getEmail())
                         ->subject('Conventio — Vérification de votre compte')
                         ->htmlTemplate('emails/registration.html.twig')
+                        ->context(['user' => $user])
                 );
 
                 $this->addFlash('success', 'Votre compte a été créé. Vérifiez vos emails pour le valider.');
